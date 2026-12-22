@@ -1,4 +1,4 @@
-package main
+package demo
 
 import (
 	"context"
@@ -8,7 +8,7 @@ import (
 	"summer27nychousing/internal/store"
 )
 
-func demoData(db *store.Store) (map[string]string, error) {
+func Seed(db *store.Store) (map[string]string, error) {
 	hash, err := bcrypt.GenerateFromPassword([]byte("demo"), bcrypt.DefaultCost)
 	if err != nil {
 		return nil, err

@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+	"summer27nychousing/internal/demo"
 	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/store"
 	"summer27nychousing/internal/web"
@@ -32,9 +33,9 @@ func run() error {
 	path := flag.String("db", "tracker.db", "SQLite database path")
 	secure := flag.Bool("secure-cookie", false, "require HTTPS for session cookies")
 	hash := flag.Bool("hash", false, "hash one password from standard input and exit")
-	demo := flag.Bool("demo", false, "use temporary sample data and demo accounts")
+	sample := flag.Bool("demo", false, "use temporary sample data and demo accounts")
 	flag.Parse()
-	if *demo {
+	if *sample {
 		*path = ":memory:"
 	}
 	if *hash {
@@ -49,8 +50,8 @@ func run() error {
 		return err
 	}
 	defer db.Close()
-	if *demo {
-		users, err = demoData(db)
+	if *sample {
+		users, err = demo.Seed(db)
 		if err != nil {
 			return err
 		}
