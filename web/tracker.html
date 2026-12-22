@@ -130,6 +130,7 @@
 </aside>
 <script defer src="/map.js"></script>
 <script defer src="/photos.js"></script>
+<dialog id="photo-viewer" aria-label="Listing photos"><img alt="" referrerpolicy="no-referrer"><form method="dialog"><button type="button" data-step="-1">Previous</button><output></output><button type="button" data-step="1">Next</button><button>Close</button></form></dialog>
 <section class="results">
 {{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over 25 minutes, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
 {{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>{{if .Sample}}Rent{{else}}All-in{{end}} / mo</span><span>Status</span></div>{{end}}

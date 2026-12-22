@@ -143,3 +143,10 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .gallery span {font-size:14px;color:var(--muted)}
 .discovery details[open] {order:2;flex-basis:100%;min-width:0}
 @media(max-width:640px){.gallery img {flex-basis:85%;height:190px}}
+.gallery img {cursor:zoom-in}
+#photo-viewer {padding:8px;border:none;width:min(94vw,960px);max-width:96vw}
+#photo-viewer::backdrop {background:#000c}
+#photo-viewer img {display:block;width:100%;max-height:75dvh;object-fit:contain}
+#photo-viewer form {display:flex;align-items:center;gap:8px;margin-top:8px;font:13px var(--mono)}
+#photo-viewer button {padding:7px}
+#photo-viewer button:last-child {margin-left:auto}

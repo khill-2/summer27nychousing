@@ -22,6 +22,9 @@ for (const gallery of document.querySelectorAll(".gallery")) {
       let remaining = images.length;
       images.forEach((img,index) => {
         img.alt = gallery.dataset.name + " · photo " + (index+1);
+        img.tabIndex = 0;
+        img.setAttribute("role","button");
+        img.onkeydown = e => {if (e.key==="Enter" || e.key===" ") {e.preventDefault();img.click();}};
         img.referrerPolicy = "no-referrer";
         img.onload = () => status.hidden = true;
         img.onerror = () => {
@@ -35,4 +38,30 @@ for (const gallery of document.querySelectorAll(".gallery")) {
   }
   panel.addEventListener("toggle",load);
   load();
+}
+
+const viewer = document.querySelector("#photo-viewer");
+let slides = [], current = 0;
+function showPhoto(index) {
+  current = (index + slides.length) % slides.length;
+  const image = viewer.querySelector("img");
+  image.src = slides[current].src;
+  image.alt = slides[current].alt;
+  viewer.querySelector("output").textContent = (current+1)+" / "+slides.length;
+  for (const button of viewer.querySelectorAll("[data-step]")) button.hidden = slides.length < 2;
+}
+for (const gallery of document.querySelectorAll(".gallery")) {
+  gallery.addEventListener("click",event=>{
+    if (!event.target.matches("img")) return;
+    slides = [...gallery.querySelectorAll("img")];
+    showPhoto(slides.indexOf(event.target));
+    viewer.showModal();
+  });
+}
+viewer.addEventListener("keydown",event=>{
+  if (event.key==="ArrowLeft") showPhoto(current-1);
+  if (event.key==="ArrowRight") showPhoto(current+1);
+});
+for (const button of viewer.querySelectorAll("[data-step]")) {
+  button.onclick=()=>showPhoto(current+Number(button.dataset.step));
 }
