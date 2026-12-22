@@ -81,8 +81,15 @@ func sharedSearch(t *testing.T, db *store.Store) {
 		}
 		return w
 	}
-	request(nil, "/", nil, 303)
-	request(nil, "/login", nil, 200)
+	guest := func(cookie *http.Cookie) {
+		t.Helper()
+		page := request(cookie, "/?edit=1&lead=1", nil, 200).Body.String()
+		if !strings.Contains(page, "Sample listings") || !strings.Contains(page, "Greenpoint") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
+			t.Fatal("guest page must contain only sample data")
+		}
+	}
+	guest(nil)
+	request(nil, "/login", nil, 303)
 	request(nil, "/login", url.Values{"user": {"alex"}, "password": {"wrong"}}, 401)
 	login := func(name string) *http.Cookie {
 		return request(nil, "/login", url.Values{"user": {name}, "password": {"test"}}, 303).Result().Cookies()[0]
@@ -141,13 +148,13 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(alex, "/password", password, 422)
 	password.Set("confirm", password.Get("next"))
 	request(alex, "/password", password, 303)
-	request(second, "/", nil, 303)
-	request(alex, "/", nil, 303)
+	guest(second)
+	guest(alex)
 	request(nil, "/login", url.Values{"user": {"alex"}, "password": {"test"}}, 401)
 	alex = request(nil, "/login", url.Values{"user": {"alex"}, "password": {password.Get("next")}}, 303).Result().Cookies()[0]
 	request(alex, "/", nil, 200)
 	request(alex, "/logout", url.Values{}, 303)
-	request(alex, "/", nil, 303)
+	guest(alex)
 	request(sam, "/", nil, 200)
 }
 

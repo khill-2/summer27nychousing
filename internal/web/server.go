@@ -12,19 +12,22 @@ import (
 	"strconv"
 	"time"
 
+	"summer27nychousing/internal/demo"
 	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/store"
 	assets "summer27nychousing/web"
 )
 
 type server struct {
-	sample bool
+	guestRows []listing.Listing
+	sample    bool
 	*auth
 	db       *store.Store
 	settings listing.Settings
 	page     *template.Template
 }
 type view struct {
+	Guest            bool
 	Account, Changed bool
 	Sample           bool
 	Leads            []store.Lead
@@ -70,19 +73,27 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
 	if !sample {
+		s.guestRows, err = demo.Homes()
+		if err != nil {
+			return nil, err
+		}
 		mux.HandleFunc("GET /password", s.password)
 		mux.HandleFunc("POST /password", s.password)
 		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
-			s.render(w, 200, view{Changed: r.URL.Query().Get("changed") == "1"})
+			dest := "/"
+			if r.URL.Query().Get("changed") == "1" {
+				dest = "/?changed=1"
+			}
+			http.Redirect(w, r, dest, http.StatusSeeOther)
 		})
 		mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
 			if !a.allowLogin(r, time.Now()) {
 				w.Header().Set("Retry-After", "60")
-				s.render(w, http.StatusTooManyRequests, view{Error: "Too many sign-in attempts. Try again in a minute."})
+				s.guest(w, r, http.StatusTooManyRequests, "Too many sign-in attempts. Try again in a minute.")
 				return
 			}
 			if !a.login(w, r) {
-				s.render(w, 401, view{Error: "Incorrect username or password."})
+				s.guest(w, r, http.StatusUnauthorized, "Incorrect username or password.")
 				return
 			}
 			http.Redirect(w, r, "/", http.StatusSeeOther)
@@ -122,7 +133,11 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		v.Sample = true
 	}
 	if v.User == "" {
-		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			s.guest(w, r, http.StatusOK, "")
+			return
+		}
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 		return
 	}
 	settings, err := s.db.Settings(r.Context(), s.settings)
@@ -189,6 +204,16 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	if status == 422 && r.PostForm.Get("action") == "Edit" {
 		v.Editing, _ = strconv.ParseInt(r.PathValue("id"), 10, 64)
 	}
+	s.results(w, status, v, rows)
+}
+
+func (s *server) guest(w http.ResponseWriter, r *http.Request, status int, message string) {
+	f := r.URL.Query()
+	v := view{Guest: true, Sample: true, Settings: s.settings, Filter: f, Error: message, Changed: f.Get("changed") == "1"}
+	s.results(w, status, v, s.guestRows)
+}
+
+func (s *server) results(w http.ResponseWriter, status int, v view, rows []listing.Listing) {
 	v.Total = len(rows)
 	v.Rows = search(rows, v.Filter, v.Settings)
 	for _, l := range v.Rows {

@@ -93,7 +93,7 @@ func (a *auth) logout(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	http.SetCookie(w, a.cookie("", time.Unix(1, 0)))
-	http.Redirect(w, r, "/login", http.StatusSeeOther)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
 }
 
 // Count attempts before bcrypt. Never trust client supplied forwarding headers.
