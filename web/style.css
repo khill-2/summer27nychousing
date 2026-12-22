@@ -46,7 +46,7 @@ select {padding:10px;border:1px solid #b8cbcc;border-radius:8px;background:white
 aside {grid-area:1/2;position:sticky;top:15px;align-self:start;font-size:13px}
 aside small {letter-spacing:0;font-size:12px}
 #map {background:#c2e1ea;border-radius:16px;overflow:hidden;margin:10px 0}
-#map svg {display:block}
+#map svg {display:block;width:100%}
 #map rect {fill:#153955}
 #map a:hover rect,#map a:focus rect {fill:#087769}
 #map text {font:bold 12px system-ui;fill:white}

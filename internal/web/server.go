@@ -212,3 +212,19 @@ func failure(w http.ResponseWriter, err error) {
 	slog.Error("request failed", "error", err)
 	http.Error(w, "Unable to complete request", 500)
 }
+
+func (v view) ListingURL(id int64) string {
+	path := "/listings"
+	if id != 0 {
+		path += "/" + strconv.FormatInt(id, 10)
+	}
+	return (&url.URL{Path: path, RawQuery: v.Filter.Encode()}).String()
+}
+
+func (v view) EditURL(id int64) string {
+	q := v.Filter.Encode()
+	if q != "" {
+		q += "&"
+	}
+	return (&url.URL{Path: "/", RawQuery: q + "edit=" + strconv.FormatInt(id, 10), Fragment: "editor"}).String()
+}

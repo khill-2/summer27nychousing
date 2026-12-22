@@ -38,7 +38,7 @@
 <button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
 <details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}＋ Add listing{{end}}</summary>
-<form class="grid" method="post" action="/listings{{if .Editing}}/{{.Editing}}?{{.Filter.Encode}}{{end}}">
+<form class="grid" method="post" action="{{.ListingURL .Editing}}">
 {{if .Editing}}<input type="hidden" name="revision" value="{{.Form.Get "revision"}}"><input type="hidden" name="action" value="Edit">{{end}}
 <label class="wide">Listing link<input type="url" required name="link" {{if .Editing}}readonly{{end}} placeholder="https://" value="{{.Form.Get "link"}}"></label>
 <div class="wide">
@@ -58,7 +58,7 @@
 <label>Cleaning ($)<input inputmode="decimal" name="cleaning" placeholder="0" value="{{.Form.Get "cleaning"}}"></label>
 <label class="wide">Note<input name="note" value="{{.Form.Get "note"}}"></label>
 <button class="primary">{{if .Editing}}Save changes{{else}}Add listing{{end}}</button>
-{{if .Editing}}<a href="/?{{.Filter.Encode}}">Cancel</a>{{end}}</form>
+{{if .Editing}}<a href="/">Cancel</a>{{end}}</form>
 {{if .Quotes}}<h3>Price history</h3>
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 </div>
@@ -95,9 +95,9 @@
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p class="meta">{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
-<div class="select"><a href="/?{{$.Filter.Encode}}&amp;edit={{.ID}}#editor">Edit &amp; history</a><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
+<div class="select"><a href="{{$.EditURL .ID}}">Edit &amp; history</a><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
-<form method="post" action="/listings/{{.ID}}?{{$.Filter.Encode}}">
+<form method="post" action="{{$.ListingURL .ID}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
 {{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>
 <button name="action" value="Contacted">Contacted</button>
