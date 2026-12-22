@@ -207,6 +207,14 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v.dailyHomes()
+	for i, l := range rows {
+		for _, h := range v.Daily.Hits {
+			if l.Site == h.Home.Site && l.SiteListingID == h.Home.SiteListingID {
+				rows[i].PhotoURLs = h.PhotoURLs
+				break
+			}
+		}
+	}
 	if raw := v.Filter.Get("lead"); raw != "" {
 		v.Filter.Del("lead")
 		for _, lead := range v.Leads {

@@ -149,7 +149,7 @@
 </summary>
 <div class="expanded">
 <a class="source-link" href="{{.URL}}" rel="noreferrer" target="_blank">View listing on {{if eq .Site "liveohana.ai"}}Ohana{{else}}{{.Site}}{{end}} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M1 11L11 1M2 1H11V10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
-<div class="gallery" data-name="{{.Neighborhood}}" data-url="/{{if $.Sample}}examples{{else}}photos{{end}}/{{.ID}}"><span aria-live="polite">Loading photos…</span></div>
+<div class="gallery" data-name="{{.Neighborhood}}" data-url="/{{if $.Sample}}examples{{else}}photos{{end}}/{{.ID}}"><span aria-live="polite">Loading photos…</span>{{range .PhotoURLs}}<img data-src="{{.}}" alt="">{{end}}</div>
 {{if $.Stipend.MonthlyPay}}<p class="cash-detail">Monthly take-home {{money $.Stipend.MonthlyPay}} + stipend {{money ($.Stipend.Allocation $.Months)}} − your share {{money (.Each $.Months)}} = <strong>{{money ($.Stipend.Left $.Months (.Each $.Months))}} left/mo</strong></p>{{end}}
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if not .Trips.Pending}}

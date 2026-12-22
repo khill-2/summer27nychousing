@@ -21,7 +21,7 @@ var previewClient = &http.Client{
 	CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse },
 }
 
-const imageHosts = "https://hjsrrftfsytjozubsqop.supabase.co https://liveohana.ai https://a0.muscache.com https://*.zillowstatic.com https://*.streeteasy.com https://*.leasebreak.com https://*.listingsproject.com https://*.furnishedfinder.com"
+const imageHosts = "https://www.hellolanding.com/rails/active_storage/ https://storage.googleapis.com/junehomes/media/ https://hjsrrftfsytjozubsqop.supabase.co https://liveohana.ai https://a0.muscache.com https://*.zillowstatic.com https://*.streeteasy.com https://*.leasebreak.com https://*.listingsproject.com https://*.furnishedfinder.com"
 
 func (s *server) photos(w http.ResponseWriter, r *http.Request) {
 	rows := s.guestRows
@@ -52,11 +52,16 @@ func (s *server) photos(w http.ResponseWriter, r *http.Request) {
 
 func preview(ctx context.Context, raw string) []string {
 	link := alerts.Direct(raw)
+	// Only Ohana supports fetching listing metadata here. Other sources
+	// use images supplied with their search results.
 	if link == "" {
 		return nil
 	}
 	req, err := http.NewRequestWithContext(ctx, "GET", link, nil)
 	if err != nil {
+		return nil
+	}
+	if strings.TrimPrefix(req.URL.Host, "www.") != "liveohana.ai" {
 		return nil
 	}
 	req.Header.Set("Accept", "text/html")
