@@ -7,7 +7,15 @@ const locate = card => ({card,lat:Number(card.dataset.lat),lng:Number(card.datas
 const offices = [...document.querySelectorAll("[data-office]")].map(locate);
 const homes = [...document.querySelectorAll("article[data-name]")].map(locate);
 const pins = [...offices,...homes];
-let areas = [], street;
+let areas = [], street, selected;
+let visible = pins;
+const height = 352;
+const x = p => (p.lng+74)*7600, y = p => (41-p.lat)*10000;
+const camera = {cx:0,cy:0,scale:1};
+const svg = node(mapRoot,"svg",{"aria-label":"Homes and offices in Manhattan"});
+const land = node(svg,"g",{});
+const overlay = node(svg,"g",{});
+
 const nameOf = p => p.card.dataset.office || p.card.dataset.name;
 const labelOf = p => p.card.dataset.office || p.card.dataset.cost;
 
@@ -21,8 +29,9 @@ function selectHome(pin) {
     const times = pin.card.dataset.times.split(" / ");
     legend.textContent = offices.map((o,i) => nameOf(o) + " " + times[i]).join(" · ");
   }
-  const visible = homes.includes(pin) ? [...offices,pin] : pins;
-  draw(visible,pin);
+  selected = pin;
+  visible = homes.includes(pin) ? [...offices,pin] : pins;
+  fit();
   if (street) {
     const bounds = new maplibregl.LngLatBounds();
     for (const p of visible) bounds.extend([p.lng,p.lat]);
@@ -30,32 +39,38 @@ function selectHome(pin) {
   }
 }
 
-function draw(visible,selected) {
-  function node(parent,tag,attrs) {
-    const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
-    for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
-    parent.append(el);
-    return el;
-  }
-  mapRoot.replaceChildren();
-  const width = Math.max(310,panel.clientWidth), height = 352;
-  const x = p => (p.lng+74)*7600, y = p => (41-p.lat)*10000;
+function node(parent,tag,attrs) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+  parent.append(el);
+  return el;
+}
+
+function fit() {
   const xs = visible.map(x), ys = visible.map(y);
-  const cx = (Math.max(...xs)+Math.min(...xs))/2, cy = (Math.max(...ys)+Math.min(...ys))/2;
-  const scale = Math.max(0.65,(Math.max(...xs)-Math.min(...xs))/(width-158),(Math.max(...ys)-Math.min(...ys))/(height-95));
-  const svg = node(mapRoot,"svg",{viewBox:[0,0,width,height].join(" "),"aria-label":"Homes and offices in Manhattan"});
-  const land = node(svg,"g",{transform:"translate("+width/2+","+height/2+") scale("+1/scale+") translate("+(-cx)+","+(-cy)+")"});
-  for (const area of areas) {
-    const path = node(land,"path",{d:area.path,fill:area.park?"#ddd":"#fafafa",stroke:"#c9c9c9","stroke-width":scale});
-    node(path,"title",{}).textContent = area.name;
-  }
+  camera.cx = (Math.max(...xs)+Math.min(...xs))/2;
+  camera.cy = (Math.max(...ys)+Math.min(...ys))/2;
+  camera.scale = Math.max(0.65,(Math.max(...xs)-Math.min(...xs))/Math.max(100,panel.clientWidth-158),
+    (Math.max(...ys)-Math.min(...ys))/(height-95));
+  draw();
+}
+
+// Keep the district paths in place. Only pins and labels need new layout
+// when the projection changes, so they stay legible at every zoom level.
+function draw() {
+  const width = panel.clientWidth;
+  const {cx,cy,scale} = camera;
+  svg.setAttribute("viewBox",[0,0,width,height].join(" "));
+  land.setAttribute("transform","translate("+width/2+","+height/2+") scale("+1/scale+") translate("+(-cx)+","+(-cy)+")");
+  overlay.replaceChildren();
   const px = p => width/2+(x(p)-cx)/scale, py = p => height/2+(y(p)-cy)/scale;
   if (homes.includes(selected)) for (const o of offices) {
-    node(svg,"line",{x1:px(o),y1:py(o),x2:px(selected),y2:py(selected),stroke:"#555","stroke-dasharray":"4 5"});
+    node(overlay,"line",{x1:px(o),y1:py(o),x2:px(selected),y2:py(selected),stroke:"#555","stroke-dasharray":"4 5"});
   }
-  const labels = node(svg,"g",{"class":"places","pointer-events":"none"});
+  const labels = node(overlay,"g",{"class":"places","pointer-events":"none"});
   const occupied = [];
   for (const p of visible) {
+    if (px(p)<0 || py(p)<0 || px(p)>width || py(p)>height) continue;
     const office = offices.includes(p);
     const logo = p.card.querySelector(":scope > .brand-icon");
     const w = Math.min(146,Math.max(72,labelOf(p).length*8+(logo?44:24)));
@@ -70,9 +85,9 @@ function draw(visible,selected) {
       }
     }
     occupied.push([left,top,w]);
-    node(svg,"line",{x1:px(p),y1:py(p),x2:left,y2:top,stroke:"#111"});
-    node(svg,"circle",{cx:px(p),cy:py(p),r:3});
-    const link = node(svg,"a",{href:"#map",transform:"translate("+left+","+top+")","aria-label":nameOf(p),"class":office?"hq":"price"});
+    node(overlay,"line",{x1:px(p),y1:py(p),x2:left,y2:top,stroke:"#111"});
+    node(overlay,"circle",{cx:px(p),cy:py(p),r:3});
+    const link = node(overlay,"a",{href:"#map",transform:"translate("+left+","+top+")","aria-label":nameOf(p),"class":office?"hq":"price"});
     link.onclick = event => {event.preventDefault();selectHome(p)};
     node(link,"title",{}).textContent = nameOf(p);
     node(link,"rect",{x:-w/2,y:-14,width:w,height:28,stroke:"#111","stroke-width":selected===p?3:1});
@@ -100,8 +115,13 @@ async function initMap() {
   streetToggle(pins);
   selectHome();
   areas=await (await fetch("/districts.json")).json();
-  selector.onchange();
-  window.addEventListener("resize",selector.onchange);
+  for (const area of areas) {
+    const path = node(land,"path",{d:area.path,fill:area.park?"#ddd":"#fafafa",stroke:"#c9c9c9",
+      "vector-effect":"non-scaling-stroke"});
+    node(path,"title",{}).textContent = area.name;
+  }
+  draw();
+  window.addEventListener("resize",fit);
 }
 initMap().catch(()=>legend.textContent="Overview unavailable. Try the street map.");
 function loadLibrary() {
@@ -146,7 +166,7 @@ function streetToggle(pins) {
       await loadLibrary();
       container.hidden=false;
       const bounds=new maplibregl.LngLatBounds();
-      for(const p of pins) bounds.extend([p.lng,p.lat]);
+      for(const p of visible) bounds.extend([p.lng,p.lat]);
       map=new maplibregl.Map({
         container,bounds,fitBoundsOptions:{padding:55,maxZoom:15},
         style:{version:8,sources:{base:{type:"raster",tileSize:256,
