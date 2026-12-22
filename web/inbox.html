@@ -1,14 +1,16 @@
 {{define "inbox"}}
 <details id="inbox" {{if .Filter.Has "inbox"}}open{{end}}>
 <summary>Inbox · {{len .Leads}}</summary>
-<p>Paste up to 50 direct listing links from alerts. Leave out personal tracking links.</p>
+<p>Paste up to 50 direct links. Confirm each street address before saving.</p>
 <form method="post" action="/inbox">
 <textarea aria-label="Listing links" rows="3" required name="links" placeholder="One listing URL per line"></textarea>
 <button class="primary">Queue links</button></form>
-<form method="post" enctype="multipart/form-data" action="/alerts">
-<label>Saved email (.eml, up to 2 MiB)<input type="file" name="message" accept=".eml,message/rfc822" required></label>
-<button>Extract listing links</button></form>
-<p>Only supported direct links are queued. The email is discarded. Pin a Manhattan address during review to check both commutes.</p>
+<details><summary>Connect a listing agent</summary>
+<p>Import the <a href="/dot.json" target="_blank" rel="noreferrer">action schema</a> and use Bearer authentication. This key can only queue links. Replacing it disconnects the previous agent.</p>
+<form method="post" action="/dot-key">
+<button name="operation" value="rotate">Create or replace key</button>
+<button name="operation" value="revoke">Revoke key</button>
+</form></details>
 {{range .Leads}}
 <div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.URL}}</a>
 <span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>

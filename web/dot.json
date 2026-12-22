@@ -1,0 +1,20 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title":"Manhattan housing leads","version":"1.0.0"},
+  "servers": [{"url":"https://summer27nychousing.vercel.app"}],
+  "components": {"securitySchemes":{"token":{"type":"http","scheme":"bearer"}}},
+  "paths": {
+    "/api/leads": {
+      "post": {
+        "operationId":"submitHousingLeads",
+        "description":"Queue public direct Manhattan apartment listing URLs from Ohana, StreetEasy, Leasebreak, Airbnb, Listings Project or Furnished Finder for manual review. Never send credentials, redirects or private links.",
+        "security":[{"token":[]}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{
+          "type":"object","required":["links"],"additionalProperties":false,
+          "properties":{"links":{"type":"array","minItems":1,"maxItems":50,"items":{"type":"string","format":"uri"}}}
+        }}}},
+        "responses":{"200":{"description":"Accepted and duplicate counts"},"422":{"description":"Unsupported URL"}}
+      }
+    }
+  }
+}
