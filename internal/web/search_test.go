@@ -2,13 +2,15 @@ package web
 
 import (
 	"net/url"
+	"summer27nychousing/internal/demo"
 	"summer27nychousing/internal/listing"
 	"testing"
 )
 
 func TestSearch(t *testing.T) {
-	s := listing.Summer()
+	s := demo.Settings()
 	a := listing.Listing{ID: 1, Status: listing.Active, Action: "Shortlist"}
+	a.Lat, a.Lng = 40.7402, -73.9988
 	a.Neighborhood = "East Village"
 	a.Available = s.Stay
 	a.Beds = 2
@@ -25,5 +27,22 @@ func TestSearch(t *testing.T) {
 		if len(got) == 0 || got[0].ID != id {
 			t.Errorf("%s got %v", query, got)
 		}
+	}
+}
+
+func TestCommuteReview(t *testing.T) {
+	s := demo.Settings()
+	rows := make([]listing.Listing, 4)
+	rows[0].Lat, rows[0].Lng = 40.7402, -73.9988
+	rows[1].Lat, rows[1].Lng = 40.723, -73.98 // only the second commute fits
+	rows[2].Lat, rows[2].Lng = 40.69, -73.99  // outside Manhattan
+	if got := search(rows, nil, s); len(got) != 1 || !got[0].Trips.Fits() {
+		t.Fatal(got)
+	}
+	if got := search(rows, url.Values{"commute": {"review"}}, s); len(got) != 3 || !got[0].Trips.Second.Fits() || got[0].Trips.First.Fits() {
+		t.Fatal(got)
+	}
+	if !rows[0].Trips.Pending() {
+		t.Fatal("search mutated shared rows")
 	}
 }

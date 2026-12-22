@@ -101,6 +101,13 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	form := url.Values{"address": {"Test"}, "located": {"Test"}, "lat": {"40.7402"}, "lng": {"-73.9988"}, "link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-21"}, "note": {"<script>"}}
 	request(alex, "/listings", form, 422)
 	form.Set("rent", "5100")
+	for _, pair := range [][2]string{{"", ""}, {"40.69", "-73.99"}, {"40.723", "-73.98"}} {
+		form.Set("lat", pair[0])
+		form.Set("lng", pair[1])
+		request(alex, "/listings", form, 422)
+	}
+	form.Set("lat", "40.7402")
+	form.Set("lng", "-73.9988")
 	request(alex, "/listings", form, 303)
 	form.Set("link", "https://www.example.org/1/?utm_source=search")
 	request(sam, "/listings", form, 409)

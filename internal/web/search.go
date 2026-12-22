@@ -11,7 +11,13 @@ import (
 func search(rows []listing.Listing, f url.Values, s listing.Settings) []listing.Listing {
 	q := strings.ToLower(strings.TrimSpace(f.Get("q")))
 	results := make([]listing.Listing, 0, len(rows))
+	plans := s.Plans()
+	review := f.Get("commute") == "review"
 	for _, l := range rows {
+		l.Trips = l.JourneysTo(plans)
+		if l.Trips.Fits() == review {
+			continue
+		}
 		if !strings.Contains(strings.ToLower(strings.Join([]string{l.Neighborhood, l.Site, l.Address, l.Note, l.AddedBy}, " ")), q) {
 			continue
 		}
@@ -40,6 +46,11 @@ func search(rows []listing.Listing, f url.Values, s listing.Settings) []listing.
 			continue
 		}
 		results = append(results, l)
+	}
+	if f.Get("sort") == "commute" {
+		slices.SortStableFunc(results, func(a, b listing.Listing) int {
+			return cmp.Compare(max(a.Trips.First.Minutes, a.Trips.Second.Minutes), max(b.Trips.First.Minutes, b.Trips.Second.Minutes))
+		})
 	}
 	if f.Get("sort") == "price" {
 		slices.SortStableFunc(results, func(a, b listing.Listing) int {

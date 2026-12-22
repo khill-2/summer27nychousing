@@ -148,7 +148,7 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	v.Settings = settings
 	status := 200
 	if r.Method == "POST" {
-		err := s.change(r, v.User)
+		err := s.change(r, v.User, settings)
 		switch {
 		case err == nil:
 			http.Redirect(w, r, (&url.URL{Path: "/", RawQuery: r.URL.Query().Encode()}).String(), http.StatusSeeOther)
@@ -163,7 +163,10 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 				failure(w, err)
 				return
 			}
-			status, v.Error, v.Form = 422, bad.Error(), r.PostForm
+			status, v.Error = 422, bad.Error()
+			if r.PostForm.Has("link") {
+				v.Form = r.PostForm
+			}
 		}
 	}
 	rows, err := s.db.List(r.Context())
@@ -228,25 +231,44 @@ type invalidForm string
 
 func (e invalidForm) Error() string { return string(e) }
 
-func (s *server) change(r *http.Request, user string) error {
+func (s *server) change(r *http.Request, user string, settings listing.Settings) error {
+	action := r.PostForm.Get("action")
+	var id, rev int64
+
 	if raw := r.PathValue("id"); raw != "" {
-		id, e1 := strconv.ParseInt(raw, 10, 64)
-		rev, e2 := strconv.ParseInt(r.PostForm.Get("revision"), 10, 64)
-		if e1 != nil || e2 != nil {
+		var e1, e2 error
+		id, e1 = strconv.ParseInt(raw, 10, 64)
+		rev, e2 = strconv.ParseInt(r.PostForm.Get("revision"), 10, 64)
+		if e1 != nil || e2 != nil || id <= 0 {
 			return store.ErrConflict
 		}
-		if r.PostForm.Get("action") == "Edit" {
-			c, err := candidate(r.PostForm)
+		if action == "Shortlist" || action == "Contacted" {
+			rows, err := s.db.List(r.Context())
 			if err != nil {
 				return err
 			}
-			return s.db.Update(r.Context(), id, rev, c, user)
+			i := slices.IndexFunc(rows, func(l listing.Listing) bool { return l.ID == id })
+			if i < 0 || !rows[i].JourneysTo(settings.Plans()).Fits() {
+				return invalidForm("Both commutes must be within 25 minutes.")
+			}
 		}
-		return s.db.Act(r.Context(), id, rev, user, r.PostForm.Get("action"))
+		if action != "Edit" {
+			return s.db.Act(r.Context(), id, rev, user, action)
+		}
 	}
 	c, err := candidate(r.PostForm)
 	if err != nil {
 		return err
+	}
+	trips := c.JourneysTo(settings.Plans())
+	if trips.Pending() {
+		return invalidForm("Check both office pins and the apartment location. No route found.")
+	}
+	if !trips.Fits() {
+		return invalidForm(fmt.Sprintf("Over 25 minutes. %s · %s, %s · %s.", settings.Offices[0].Name, trips.First, settings.Offices[1].Name, trips.Second))
+	}
+	if id != 0 {
+		return s.db.Update(r.Context(), id, rev, c, user)
 	}
 	return s.db.Add(r.Context(), c, user)
 }
