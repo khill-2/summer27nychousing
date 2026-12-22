@@ -133,3 +133,11 @@ function streetToggle(pins) {
     } finally {button.disabled=false;}
   };
 }
+
+// A map or comparison link opens the corresponding row, even on a deep link.
+function revealHome() {
+  const row = document.getElementById(location.hash.slice(1));
+  if (row?.matches("article[data-name]")) row.querySelector("details").open = true;
+}
+window.addEventListener("hashchange", revealHome);
+revealHome();
