@@ -80,3 +80,9 @@ func (w Window) Fit(available Window) string {
 		return fmt.Sprintf("%d nights uncovered", gap)
 	}
 }
+
+// Total uses unrounded costs for the entire stay.
+func (p Price) Total(months int) Cents {
+	return (p.Rent+p.Utilities)*Cents(months) + p.Fees + p.Cleaning
+}
+func (p Price) Each(months int) Cents { return (p.Total(months) + Cents(months)) / (2 * Cents(months)) }

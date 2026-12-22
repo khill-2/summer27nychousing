@@ -1,0 +1,23 @@
+{{define "compare"}}
+<details class="compare" open>
+<summary>Compare homes {{if .Compare}}· {{len .Compare}} selected{{end}}</summary>
+{{if .Compare}}
+<div class="scroll"><table>
+<thead><tr><th>Per apartment</th>{{range .Compare}}<th><a href="#home-{{.ID}}">{{.Neighborhood}}</a></th>{{end}}</tr></thead>
+<tbody>
+<tr><th>Monthly total</th>{{range .Compare}}<td>{{.Monthly $.Months}}</td>{{end}}</tr>
+<tr><th>Each per month</th>{{range .Compare}}<td>{{.Each $.Months}}</td>{{end}}</tr>
+<tr><th>Entire stay</th>{{range .Compare}}<td>{{.Total $.Months}}</td>{{end}}</tr>
+<tr><th>Rent</th>{{range .Compare}}<td>{{.Rent}}</td>{{end}}</tr>
+<tr><th>Utilities</th>{{range .Compare}}<td>{{.Utilities}}</td>{{end}}</tr>
+<tr><th>Fees</th>{{range .Compare}}<td>{{.Fees}}</td>{{end}}</tr>
+<tr><th>Cleaning</th>{{range .Compare}}<td>{{.Cleaning}}</td>{{end}}</tr>
+<tr><th>Bedrooms</th>{{range .Compare}}<td>{{.Beds}}</td>{{end}}</tr>
+<tr><th>Coverage</th>{{range .Compare}}<td>{{$.Stay.Fit .Available}}</td>{{end}}</tr>
+</tbody></table></div>
+<p>Estimates use {{.Months}} billing months, split equally. Uncovered nights cost extra.</p>
+{{else}}<p>Check the homes below, then select Compare.</p>{{end}}
+<form id="comparison" method="get">
+{{range $key,$values:=.Filter}}{{if ne $key "home"}}{{range $values}}<input type="hidden" name="{{$key}}" value="{{.}}">{{end}}{{end}}{{end}}
+<button>Compare selected</button></form></details>
+{{end}}

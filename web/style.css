@@ -53,3 +53,9 @@ aside small {letter-spacing:0;font-size:12px}
 article:target {outline:3px solid #168779;scroll-margin-top:40px}
 @media(max-width:800px){.results:has(aside:not([hidden])) {display:block}aside {position:static;max-width:440px;margin:auto}}
 #street-view {height:460px;border-radius:16px;margin:10px 0}
+.scroll {overflow-x:auto}
+table {border-collapse:collapse;width:100%;font-size:14px}
+th,td {text-align:left;padding:10px;border-bottom:1px solid #d3dedd;white-space:nowrap}
+.select {display:flex;gap:12px;align-items:center}
+.select button {visibility:hidden}
+.select:has(:checked) button {visibility:visible}

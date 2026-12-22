@@ -75,6 +75,7 @@
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
 <label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
 <button>Apply</button><a href="/">Reset</a></form>
+{{if .Rows}}{{template "compare" .}}{{end}}
 <div class="results">
 <aside hidden>
 <div class="line"><strong>Neighborhoods</strong><button hidden id="streets" type="button">Street map</button></div>
@@ -91,6 +92,8 @@
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p>{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
+<div class="select"><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
+<button form="comparison">View comparison</button></div>
 <form method="post" action="/listings/{{.ID}}?{{$.Filter.Encode}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
 {{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"slices"
 	"strconv"
 	"time"
 
@@ -23,6 +24,7 @@ type server struct {
 	page     *template.Template
 }
 type view struct {
+	Compare []listing.Listing
 	listing.Settings
 	User, Error  string
 	Form, Filter url.Values
@@ -51,7 +53,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	if err != nil {
 		return nil, err
 	}
-	page, err := template.New("tracker.html").Funcs(template.FuncMap{"age": age}).ParseFS(assets.Files, "tracker.html")
+	page, err := template.New("tracker.html").Funcs(template.FuncMap{"age": age}).ParseFS(assets.Files, "*.html")
 	if err != nil {
 		return nil, err
 	}
@@ -145,6 +147,11 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	}
 	v.Total = len(rows)
 	v.Rows = search(rows, v.Filter, v.Settings)
+	for _, l := range v.Rows {
+		if slices.Contains(v.Filter["home"], strconv.FormatInt(l.ID, 10)) {
+			v.Compare = append(v.Compare, l)
+		}
+	}
 	s.render(w, status, v)
 }
 
