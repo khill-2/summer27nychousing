@@ -83,6 +83,7 @@
 {{if .Quotes}}<h3>Price history</h3>
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 {{end}}</div>
+{{if .Sample}}<p class="sample-note">Public Ohana examples · Dec 22, 2026. Dates and prices may fall outside your search. Check availability and utilities at the source.{{if .Guest}} Open the shared list for your daily matches.{{end}}</p>{{end}}
 {{$f := .Filter}}
 {{if not .Sample}}{{template "daily" .}}{{end}}
 {{$a := index .Offices 0}}{{$b := index .Offices 1}}
@@ -130,7 +131,7 @@
 <script defer src="/map.js"></script>
 <section class="results">
 {{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over 25 minutes, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
-{{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>All-in / mo</span><span>Status</span></div>{{end}}
+{{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>{{if .Sample}}Rent{{else}}All-in{{end}} / mo</span><span>Status</span></div>{{end}}
 {{range .Rows}}
 <article id="home-{{.ID}}" {{if .Trips.Fits}}data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}} data-times="{{.Trips.First}} / {{.Trips.Second}}" data-cost="{{money (.Monthly $.Months)}}">
 {{$cost := .Monthly $.Months}}
@@ -138,18 +139,18 @@
 <summary>
 <span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small>
 <small>{{if .Trips.Pending}}Check location or route{{else}}{{template "brand" $a.Name}} {{.Trips.First}} · {{template "brand" $b.Name}} {{.Trips.Second}}{{end}}</small></span>
-<span class="dates">{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small></span>
+<span class="dates">{{if $.Sample}}{{.Available.Start}}<small>{{if .Available.End}}Until {{.Available.End}}{{else}}Confirm end date{{end}}</small>{{else}}{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small>{{end}}</span>
 <span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small></span>
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
 </summary>
 <div class="expanded">
-{{if not $.Sample}}<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>{{end}}
+<a class="source-link" href="{{.URL}}" rel="noreferrer" target="_blank">View listing on {{.Site}} ↗</a>
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if not .Trips.Pending}}
 <p>{{template "brand" $a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>
 {{template "brand" $b.Name}} · {{.Trips.Second}} · {{.Trips.Second.Route}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
-<p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
+{{if not $.Sample}}<p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>{{end}}
 <div class="select">{{if not $.Sample}}<a href="{{$.EditURL .ID}}">Edit &amp; history</a>{{end}}<label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
 {{if not $.Sample}}<form method="post" action="{{$.ListingURL .ID}}">

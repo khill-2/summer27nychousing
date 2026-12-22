@@ -9,13 +9,13 @@
 <tr><th>{{(index .Offices 1).Name}}</th>{{range .Compare}}<td>{{.Trips.Second}}</td>{{end}}</tr>
 <tr><th>Monthly total</th>{{range .Compare}}<td>{{.Monthly $.Months}}</td>{{end}}</tr>
 <tr><th>Each per month</th>{{range .Compare}}<td>{{.Each $.Months}}</td>{{end}}</tr>
-<tr><th>Entire stay</th>{{range .Compare}}<td>{{.Total $.Months}}</td>{{end}}</tr>
+{{if not .Sample}}<tr><th>Entire stay</th>{{range .Compare}}<td>{{.Total $.Months}}</td>{{end}}</tr>
 <tr><th>Rent</th>{{range .Compare}}<td>{{.Rent}}</td>{{end}}</tr>
 <tr><th>Utilities</th>{{range .Compare}}<td>{{.Utilities}}</td>{{end}}</tr>
 <tr><th>Fees</th>{{range .Compare}}<td>{{.Fees}}</td>{{end}}</tr>
 <tr><th>Cleaning</th>{{range .Compare}}<td>{{.Cleaning}}</td>{{end}}</tr>
-<tr><th>Bedrooms</th>{{range .Compare}}<td>{{.Beds}}</td>{{end}}</tr>
-<tr><th>Coverage</th>{{range .Compare}}<td>{{$.Stay.Fit .Available}}</td>{{end}}</tr>
+{{end}}<tr><th>Bedrooms</th>{{range .Compare}}<td>{{.Beds}}</td>{{end}}</tr>
+<tr><th>Coverage</th>{{range .Compare}}<td>{{if $.Sample}}Check source{{else}}{{$.Stay.Fit .Available}}{{end}}</td>{{end}}</tr>
 </tbody></table></div>
 <p>Estimates use {{.Months}} billing months, split equally. Uncovered nights cost extra.</p>
 {{else}}<p>Check the homes below, then select Compare.</p>{{end}}

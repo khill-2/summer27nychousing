@@ -74,11 +74,8 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 	for _, file := range []string{"citi.png", "datadog.png", "style.css", "location.js", "map.js", "districts.json"} {
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
+	s.guestRows = demo.Homes()
 	if !sample {
-		s.guestRows, err = demo.Homes()
-		if err != nil {
-			return nil, err
-		}
 		mux.HandleFunc("GET /password", s.password)
 		mux.HandleFunc("POST /password", s.password)
 		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
@@ -135,8 +132,10 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	v := view{User: s.user(r), Settings: s.settings}
 	if s.sample {
-		v.User = "Sample"
 		v.Sample = true
+		v.Filter = r.URL.Query()
+		s.results(w, 200, v, s.guestRows)
+		return
 	}
 	if v.User == "" {
 		if r.Method == http.MethodGet || r.Method == http.MethodHead {

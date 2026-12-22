@@ -86,7 +86,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	guest := func(cookie *http.Cookie) {
 		t.Helper()
 		page := request(cookie, "/?edit=1&lead=1", nil, 200).Body.String()
-		if strings.Contains(page, "Private HQ") || !strings.Contains(page, "Sample listings") || !strings.Contains(page, "West Village") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
+		if strings.Contains(page, "Private HQ") || !strings.Contains(page, "Sample listings") || !strings.Contains(page, "Flatiron") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org") || !strings.Contains(page, "https://liveohana.ai/listing/") || strings.Contains(page, "Office A") {
 			t.Fatal("guest page must contain only sample data")
 		}
 	}
@@ -115,7 +115,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/listings", form, 303)
 	request(sam, "/listings/1", url.Values{"revision": {"0"}, "action": {"Pass"}}, 303)
 	page := request(alex, "/", nil, 200).Body.String()
-	for _, want := range []string{"$5,400", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
+	for _, want := range []string{`href="https://example.org/1"`, "$5,400", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -175,7 +175,7 @@ func TestIsolatedSample(t *testing.T) {
 	defer closeDB()
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "West Village") || strings.Contains(w.Body.String(), `method="post"`) {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Flatiron") || strings.Contains(w.Body.String(), `method="post"`) {
 		t.Fatal("invalid sample page", w.Code)
 	}
 	for _, path := range []string{"/login", "/password", "/settings", "/alerts", "/listings", "/listings/1", "/inbox", "/"} {
