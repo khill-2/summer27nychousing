@@ -9,7 +9,6 @@ import (
 	"io"
 	"math"
 	"net/http"
-	"strings"
 	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
@@ -29,12 +28,12 @@ type Home struct {
 }
 
 func (h Home) match(s listing.Settings) (discovery.Hit, bool) {
-	link := alerts.Direct(h.URL)
-	if !strings.HasPrefix(link, "https://liveohana.ai/listing/") || h.PlaceType != "entire_home" || h.Bedrooms < float64(s.Bedrooms) || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > float64(s.Budget)/100 {
+	src, ok := alerts.Source(h.URL)
+	if !ok || src.Site != "liveohana.ai" || h.PlaceType != "entire_home" || h.Bedrooms < float64(s.Bedrooms) || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > float64(s.Budget)/100 {
 		return discovery.Hit{}, false
 	}
 	c := listing.Candidate{
-		Source:       listing.Source{URL: link, Site: "liveohana.ai", SiteListingID: strings.TrimPrefix(link, "https://liveohana.ai")},
+		Source:       src,
 		Neighborhood: h.Neighborhood, Beds: int(h.Bedrooms),
 		Price: listing.Price{Rent: listing.Cents(math.Round(h.MonthlyPrice.Amount * 100))},
 		Lat:   h.ApproximateLocation.Latitude, Lng: h.ApproximateLocation.Longitude,

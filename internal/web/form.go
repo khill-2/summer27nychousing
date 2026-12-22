@@ -26,33 +26,11 @@ func amount(value string) (listing.Cents, error) {
 }
 
 func parseSource(link string) (listing.Source, error) {
-	var c listing.Source
-	u, err := url.Parse(strings.TrimSpace(link))
-	if err != nil || u.Hostname() == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return c, invalidForm("Enter a valid HTTP or HTTPS listing link.")
+	src, ok := alerts.Source(link)
+	if !ok {
+		return src, invalidForm("Use a direct HTTP or HTTPS listing link.")
 	}
-	if direct := alerts.Direct(u.String()); direct != "" {
-		u, _ = url.Parse(direct)
-	}
-	c.URL = u.String()
-	c.Site = strings.TrimPrefix(strings.ToLower(u.Host), "www.")
-	q := u.Query()
-	for k := range q {
-		if strings.HasPrefix(k, "utm_") || k == "fbclid" || k == "gclid" {
-			q.Del(k)
-		}
-	}
-	c.SiteListingID = strings.TrimRight(u.EscapedPath(), "/")
-	if query := q.Encode(); query != "" {
-		c.SiteListingID += "?" + query
-	}
-	if c.Site == "airbnb.com" && strings.HasPrefix(u.Path, "/rooms/") {
-		c.SiteListingID = strings.Split(strings.TrimPrefix(u.Path, "/rooms/"), "/")[0]
-	}
-	if c.SiteListingID == "" {
-		return c, invalidForm("Use a specific listing link.")
-	}
-	return c, nil
+	return src, nil
 }
 func candidate(f url.Values) (listing.Candidate, error) {
 	var c listing.Candidate

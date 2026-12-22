@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 
+	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
 )
@@ -32,8 +33,13 @@ func (a apartment) hit(stay listing.Window) (discovery.Hit, bool) {
 	if err != nil || u.Scheme != "https" || u.Host != "www.hellolanding.com" || u.User != nil || !strings.HasPrefix(u.Path, "/homes/") || a.State != "NY" || !a.Monthly || a.Currency != "USD" {
 		return discovery.Hit{}, false
 	}
+	source, ok := alerts.Source(a.Link)
+	if !ok {
+		return discovery.Hit{}, false
+	}
+	source.URL = a.Link // Keep provider-supplied stay dates in the outbound link.
 	h := discovery.Hit{Title: a.Name, Home: listing.Candidate{
-		Source: listing.Source{URL: a.Link, Site: "hellolanding.com", SiteListingID: u.EscapedPath()},
+		Source: source,
 		Price:  listing.Price{Rent: listing.Cents(math.Round(a.Price * 100))}, Available: stay,
 		Beds: a.Bedrooms, Lat: a.Latitude, Lng: a.Longitude, Address: a.Address,
 	}}

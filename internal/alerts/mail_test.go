@@ -23,3 +23,15 @@ func TestShareText(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestSharedSource(t *testing.T) {
+	for _, link := range []string{"http://www.streeteasy.com/building/example/3/?from=share", "https://streeteasy.com/building/example/3#details"} {
+		src, ok := Source(link)
+		if !ok || src.Site != "streeteasy.com" || src.SiteListingID != "/building/example/3" {
+			t.Fatal(src)
+		}
+	}
+	if _, ok := Source("https://streeteasy.com/search?q=test"); ok {
+		t.Fatal("search accepted")
+	}
+}
