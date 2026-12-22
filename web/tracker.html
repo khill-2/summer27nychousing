@@ -129,6 +129,7 @@
 </div>
 </aside>
 <script defer src="/map.js"></script>
+<script defer src="/photos.js"></script>
 <section class="results">
 {{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over 25 minutes, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
 {{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>{{if .Sample}}Rent{{else}}All-in{{end}} / mo</span><span>Status</span></div>{{end}}
@@ -144,7 +145,8 @@
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
 </summary>
 <div class="expanded">
-<a class="source-link" href="{{.URL}}" rel="noreferrer" target="_blank">View listing on {{.Site}} ↗</a>
+<a class="source-link" href="{{.URL}}" rel="noreferrer" target="_blank">View listing on {{if eq .Site "liveohana.ai"}}Ohana{{else}}{{.Site}}{{end}} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M1 11L11 1M2 1H11V10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
+<div class="gallery" data-name="{{.Neighborhood}}" data-url="/{{if $.Sample}}examples{{else}}photos{{end}}/{{.ID}}"><span aria-live="polite">Loading photos…</span></div>
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if not .Trips.Pending}}
 <p>{{template "brand" $a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>

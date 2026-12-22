@@ -83,6 +83,7 @@ func (v *view) dailyHomes() {
 		if id := pending[hit.Home.URL]; id != 0 {
 			h := listing.Listing{Candidate: hit.Home, ID: id, Status: listing.Active}
 			h.Note = hit.Title
+			h.PhotoURLs = hit.PhotoURLs
 			homes = append(homes, h)
 			delete(pending, hit.Home.URL)
 		}

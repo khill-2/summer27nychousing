@@ -14,6 +14,7 @@
 <span>{{(index $.Offices 0).Name}} ~{{.Trips.First}} · {{(index $.Offices 1).Name}} ~{{.Trips.Second}}</span>
 <a href="/?lead={{.ID}}#editor">Check address</a>
 <form method="post" action="/inbox"><button name="dismiss" value="{{.ID}}">Dismiss</button></form>
+{{if .PhotoURLs}}<details><summary>Photos</summary><div class="gallery" data-name="{{.Note}}"><span>Loading photos…</span>{{range .PhotoURLs}}<img data-src="{{.}}" alt="">{{end}}</div></details>{{end}}
 </article>
 {{end}}
 </section>

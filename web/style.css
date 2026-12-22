@@ -137,3 +137,9 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .sample-note {font-size:14px;color:var(--muted)}
 .source-link {display:inline-block;background:#111;color:white;padding:9px 14px;text-decoration:none;font-weight:bold;margin-bottom:10px;border-radius:3px}
 .source-link:hover {background:#333;color:white}
+.gallery {display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;margin:6px 0 14px}
+.gallery img {min-width:0;flex:1 0 31%;height:clamp(150px,21vw,225px);object-fit:cover;scroll-snap-align:start;background:#eee}
+.gallery img:only-of-type {object-fit:contain}
+.gallery span {font-size:14px;color:var(--muted)}
+.discovery details[open] {order:2;flex-basis:100%;min-width:0}
+@media(max-width:640px){.gallery img {flex-basis:85%;height:190px}}

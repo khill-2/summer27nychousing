@@ -15,6 +15,7 @@ import (
 )
 
 type Home struct {
+	PhotoURLs                           []string
 	Title, URL, Neighborhood, PlaceType string
 	Bedrooms                            float64
 	ApproximateLocation                 struct{ Latitude, Longitude float64 }
@@ -27,8 +28,9 @@ type Home struct {
 }
 
 type Hit struct {
-	Title string
-	Home  listing.Candidate
+	PhotoURLs []string
+	Title     string
+	Home      listing.Candidate
 }
 
 func (h Home) match(s listing.Settings) (Hit, bool) {
@@ -49,7 +51,7 @@ func (h Home) match(s listing.Settings) (Hit, bool) {
 	if c.Available.Nights() == 0 || s.Stay.Fit(c.Available) == "No fit" {
 		return Hit{}, false
 	}
-	return Hit{h.Title, c}, true
+	return Hit{Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
 }
 
 type page struct {

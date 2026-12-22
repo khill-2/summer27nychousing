@@ -25,7 +25,8 @@ type Candidate struct {
 	Beds                        int
 }
 type Listing struct {
-	Trips Journeys
+	PhotoURLs []string
+	Trips     Journeys
 	Candidate
 	ID                     int64
 	Status                 Status
