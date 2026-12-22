@@ -32,7 +32,11 @@ func run() error {
 	path := flag.String("db", "tracker.db", "SQLite database path")
 	secure := flag.Bool("secure-cookie", false, "require HTTPS for session cookies")
 	hash := flag.Bool("hash", false, "hash one password from standard input and exit")
+	demo := flag.Bool("demo", false, "use temporary sample data and demo accounts")
 	flag.Parse()
+	if *demo {
+		*path = ":memory:"
+	}
 	if *hash {
 		return hashPassword()
 	}
@@ -45,6 +49,13 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	if *demo {
+		users, err = demoData(db)
+		if err != nil {
+			return err
+		}
+		slog.Warn("Temporary demo active. Use Alex or Sam with password demo.")
+	}
 	handler, err := web.New(db, listing.Summer(), users, *secure)
 	if err != nil {
 		return err

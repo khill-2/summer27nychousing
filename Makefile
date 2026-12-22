@@ -6,3 +6,7 @@ test:
 lint:
 	go vet ./...
 	go run honnef.co/go/tools/cmd/staticcheck@v0.6.1 ./...
+
+.PHONY: demo
+demo:
+	go run ./cmd/tracker -demo
