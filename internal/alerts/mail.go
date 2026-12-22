@@ -19,6 +19,9 @@ import (
 
 var plainURL = regexp.MustCompile(`https://[^\s<>"']+`)
 var sites = map[string][]string{
+	"facebook.com":        {"/marketplace/item/"},
+	"hellolanding.com":    {"/homes/"},
+	"junehomes.com":       {"/residences/new-york-city-ny/"},
 	"airbnb.com":          {"/rooms/"},
 	"streeteasy.com":      {"/building/", "/rental/"},
 	"leasebreak.com":      {"/short-term-rental-details/"},
@@ -35,6 +38,10 @@ func Direct(raw string) string {
 		return ""
 	}
 	host := strings.TrimPrefix(strings.ToLower(u.Host), "www.")
+	if host == "m.facebook.com" {
+		host = "facebook.com"
+		u.Host = "www.facebook.com"
+	}
 	for _, prefix := range sites[host] {
 		if strings.HasPrefix(u.Path, prefix) && len(u.Path) > len(prefix) {
 			u.RawQuery, u.Fragment, u.ForceQuery = "", "", false
@@ -128,4 +135,23 @@ func walk(h mail.Header, r io.Reader, depth int, add func(string)) error {
 		}
 	}
 	return nil
+}
+
+// SharedLinks keeps arbitrary direct URL lists working. For messages containing
+// prose, only extract recognized listing links and never retain the message.
+func SharedLinks(text string) []string {
+	fields := strings.Fields(text)
+	for _, word := range fields {
+		if strings.HasPrefix(word, "https://") || strings.HasPrefix(word, "http://") {
+			continue
+		}
+		var links []string
+		for _, raw := range plainURL.FindAllString(text, -1) {
+			if link := Direct(strings.TrimRight(raw, ".,);]!")); link != "" {
+				links = append(links, link)
+			}
+		}
+		return links
+	}
+	return fields
 }

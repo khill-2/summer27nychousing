@@ -13,6 +13,11 @@
 {{else if not .Failed}}<span>First check pending</span>{{end}}
 {{end}}
 {{end}}
+<p>Search manually ·
+<a target="_blank" rel="noreferrer" href="https://www.airbnb.com/s/Manhattan--New-York--NY/homes?checkin={{.Stay.Start}}&amp;checkout={{.Stay.End}}&amp;adults=2&amp;min_bedrooms={{.Bedrooms}}&amp;room_types%5B%5D=Entire%20home%2Fapt">Airbnb ↗</a> ·
+<a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20summer%20sublet">Facebook Marketplace ↗</a> ·
+<a target="_blank" rel="noreferrer" href="https://www.furnishedfinder.com/search/guided/">Furnished Finder ↗</a>
+· <a href="/?inbox=open#inbox">Paste links in Inbox</a></p>
 {{if .Discoveries}}<p>Approximate pins and starting rents. Confirm the address, dates and utilities before saving.</p>{{end}}
 {{range .Discoveries}}
 <article class="discovery" id="lead-{{.ID}}" data-name="{{or .Note .Neighborhood .Site}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="~{{money .Rent}}" data-times="~{{.Trips.First}} / ~{{.Trips.Second}}">

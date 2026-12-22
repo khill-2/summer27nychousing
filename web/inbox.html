@@ -1,9 +1,9 @@
 {{define "inbox"}}
 <details id="inbox" {{if .Filter.Has "inbox"}}open{{end}}>
 <summary>Inbox · {{len .Leads}}</summary>
-<p>Paste up to 50 direct links. Confirm each street address before saving.</p>
+<p>Paste up to 50 direct links or share messages with listing URLs. Use full listing links for shortened shares. Confirm each street address before saving.</p>
 <form method="post" action="/inbox">
-<textarea aria-label="Listing links" rows="3" required name="links" placeholder="One listing URL per line"></textarea>
+<textarea aria-label="Listing links" rows="3" required name="links" placeholder="Paste listing URLs or share text"></textarea>
 <button class="primary">Queue links</button></form>
 <details><summary>Connect a listing agent</summary>
 <p>Import the <a href="/dot.json" target="_blank" rel="noreferrer">action schema</a> and use Bearer authentication. This key can only queue links. Replacing it disconnects the previous agent.</p>

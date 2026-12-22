@@ -7,7 +7,7 @@
     "/api/leads": {
       "post": {
         "operationId":"submitHousingLeads",
-        "description":"Queue public direct Manhattan apartment listing URLs from Ohana, StreetEasy, Leasebreak, Airbnb, Listings Project or Furnished Finder for manual review. Never send credentials, redirects or private links.",
+        "description":"Queue public direct Manhattan apartment listing URLs from Ohana, StreetEasy, Leasebreak, Airbnb, Facebook Marketplace, Landing, June Homes, Listings Project or Furnished Finder for manual review. Never send credentials, redirects or private links.",
         "security":[{"token":[]}],
         "requestBody":{"required":true,"content":{"application/json":{"schema":{
           "type":"object","required":["links"],"additionalProperties":false,

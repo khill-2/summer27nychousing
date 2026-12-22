@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/commute"
 	"summer27nychousing/internal/listing"
 )
@@ -29,6 +30,9 @@ func parseSource(link string) (listing.Source, error) {
 	u, err := url.Parse(strings.TrimSpace(link))
 	if err != nil || u.Hostname() == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
 		return c, invalidForm("Enter a valid HTTP or HTTPS listing link.")
+	}
+	if direct := alerts.Direct(u.String()); direct != "" {
+		u, _ = url.Parse(direct)
 	}
 	c.URL = u.String()
 	c.Site = strings.TrimPrefix(strings.ToLower(u.Host), "www.")

@@ -16,3 +16,10 @@ func TestExtract(t *testing.T) {
 		t.Fatal(links, err)
 	}
 }
+
+func TestShareText(t *testing.T) {
+	got := SharedLinks("Look! (https://m.facebook.com/marketplace/item/42/?ref=share), https://www.airbnb.com/rooms/123?token=x https://www.furnishedfinder.com/property/42_1. https://unrelated.example")
+	if strings.Join(got, " ") != "https://www.facebook.com/marketplace/item/42/ https://www.airbnb.com/rooms/123 https://www.furnishedfinder.com/property/42_1" {
+		t.Fatal(got)
+	}
+}

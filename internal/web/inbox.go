@@ -3,7 +3,6 @@ package web
 import (
 	"net/http"
 	"strconv"
-	"strings"
 
 	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/listing"
@@ -24,7 +23,7 @@ func (s *server) inbox(w http.ResponseWriter, r *http.Request) {
 		}
 		err = s.db.Dismiss(r.Context(), id)
 	} else {
-		links := strings.Fields(r.PostForm.Get("links"))
+		links := alerts.SharedLinks(r.PostForm.Get("links"))
 		if len(links) == 0 || len(links) > 50 {
 			http.Error(w, "Paste 1 to 50 listing links.", http.StatusUnprocessableEntity)
 			return
