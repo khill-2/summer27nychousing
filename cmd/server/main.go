@@ -23,7 +23,7 @@ func main() {
 func run() error {
 	port := os.Getenv("PORT")
 	uri := os.Getenv("DATABASE_URL")
-	if port != "" && uri == "" && os.Getenv("TRACKER_SAMPLE") == "1" {
+	if port != "" && uri == "" && os.Getenv("VERCEL_ENV") == "preview" && os.Getenv("TRACKER_SAMPLE") == "1" {
 		handler, closeDB, err := web.Sample()
 		if err != nil {
 			return err
