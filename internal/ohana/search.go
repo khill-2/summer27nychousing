@@ -77,7 +77,7 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return page{}, fmt.Errorf("Ohana HTTP %d", res.StatusCode)
+		return page{}, fmt.Errorf("provider returned HTTP %d", res.StatusCode)
 	}
 	var envelope struct {
 		Result struct {
