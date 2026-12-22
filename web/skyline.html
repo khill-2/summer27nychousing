@@ -1,0 +1,27 @@
+{{define "skyline"}}
+<svg class="skyline" viewBox="0 0 400 62" aria-hidden="true" shape-rendering="crispEdges">
+<defs>
+  <pattern id="windows" width="6" height="8" patternUnits="userSpaceOnUse">
+    <path fill="white" d="M1 1h1v2H1zm3 0h1v2H4zM1 5h1v1H1z"/>
+  </pattern>
+  <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse">
+    <path d="M0 0h1v1H0zM1 1h1v1H1z"/>
+  </pattern>
+  <g id="water"><path d="M0 3h2V2h2V1h2V0h1v1h2v1h2v1h2v1h-1v8h-1v4h-1v-4H3v4H2v-4H1V4H0z"/><path fill="white" d="M3 5h1v5H3z"/></g>
+  <path id="bird" d="M0 0h2v1h1v1h1V1h1V0h2v1H6v1H5v1H2V2H1V1H0z"/>
+  <g id="pylon"><path d="M0 0h3v1h3V0h3v1h3V0h3v27H0z"/>
+    <path fill="white" d="M2 23V8h1V6h1V5h1v1h1v2h1v15zm6 0V8h1V6h1V5h1v1h1v2h1v15z"/></g>
+</defs>
+<path fill="url(#dots)" d="M13 60V43h14V30h8v-3h6v3h5v15h17V35h14v9h19V22h9v24h14V35h8v-3h5v-3h9v12h21V25h10v17h15V32h9v-6h9v19h21V31h16v14h6V23h12v18h15V32h8v-7h9v26h9V41h7v-4h8v15h23v-8h10v-4h16v6h14V36h8v23z"/>
+<use href="#bird" x="62" y="14"/><use href="#bird" x="72" y="9"/><use href="#bird" x="315" y="16"/>
+<use href="#water" x="13" y="29"/><use href="#water" x="150" y="32"/><use href="#water" x="378" y="33"/>
+<path d="M0 62V49h8v-4h20v6h6V39h10v6h6V34h4v-4h6v4h4v19h4V42h17V28h5v-3h9v3h4v20h8V36h3V25h3v-5h2v-4h2V8h1V0h1v8h1v8h2v4h2v5h3v11h3v13h9v-7h8v6h15V35h10V21h6v-3h4v3h3v27h7v-8h9V30h2v-4h2v-4h1v-4h1v-4h1V6h1v8h1v4h1v4h1v4h2v4h2v12h9V32h9v21h9v-7h10V34h16v15h9v-6h11v10h10v9z"/>
+<path fill="url(#windows)" d="M1 50h25v8H1zM35 41h8v14h-8zM51 36h12v20H51zM69 44h14v11H69zM86 30h16v24H86zM144 43h6v11h-6zM167 37h8v16h-8zM197 41h7v14h-7zM230 34h7v21h-7zM259 36h14v19h-14zM284 44h9v10h-9z"/>
+<path fill="white" d="M114 38h1v15h-1zm4-10h1v18h-1zm4-9h1v34h-1zm4 9h1v22h-1zm4 10h1v15h-1zM178 24h1v30h-1zm4 0h1v27h-1zm4 0h1v30h-1zM208 32h1v20h-1zm4 0h1v20h-1zm4 0h1v20h-1zm-6-4h5v1h-5zm1-4h3v1h-3z"/>
+<path fill="white" d="M299 33h69v28h-69z"/>
+<path d="M276 51h106v3H276zm35 6h49v1h-49zm6 3h12v1h-12zm18 0h17v1h-17z"/>
+<use href="#pylon" x="297" y="29"/><use href="#pylon" x="352" y="29"/>
+<path fill="none" stroke="black" d="M278 48h4v-2h3v-2h3v-3h3v-3h3v-4h4m12 0h3v3h3v3h4v2h5v2h14v-2h5v-2h4v-3h3v-3h3m12 0h4v4h3v3h3v3h3v2h3v2h4M316 40v12m4-10v10m5-8v8m5-8v8m5-8v8m5-8v8m4-10v10m4-12v12"/>
+<path d="M357 62v-6h13V45h6v4h17V38h7v24z"/><path fill="url(#windows)" d="M377 50h22v9h-22z"/>
+</svg>
+{{end}}
