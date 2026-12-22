@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 
+	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/listing"
 )
 
@@ -40,6 +41,40 @@ func (s *server) inbox(w http.ResponseWriter, r *http.Request) {
 		err = s.db.Queue(r.Context(), sources, user)
 	}
 	if err != nil {
+		failure(w, err)
+		return
+	}
+	http.Redirect(w, r, "/?inbox=open#inbox", http.StatusSeeOther)
+}
+
+func (s *server) importMail(w http.ResponseWriter, r *http.Request) {
+	user := s.user(r)
+	if user == "" {
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
+		return
+	}
+	parts, err := r.MultipartReader()
+	if err != nil {
+		http.Error(w, "Expected a saved email", http.StatusBadRequest)
+		return
+	}
+	part, err := parts.NextPart()
+	if err != nil || part.FormName() != "message" {
+		http.Error(w, "Choose a saved email", http.StatusBadRequest)
+		return
+	}
+	links, err := alerts.Extract(part)
+	if err != nil || len(links) == 0 {
+		http.Error(w, "No supported direct links found. Use an .eml file under 2 MiB or paste listing links in the inbox.", http.StatusUnprocessableEntity)
+		return
+	}
+	var sources []listing.Source
+	for _, link := range links {
+		if source, err := parseSource(link); err == nil {
+			sources = append(sources, source)
+		}
+	}
+	if err = s.db.Queue(r.Context(), sources, user); err != nil {
 		failure(w, err)
 		return
 	}

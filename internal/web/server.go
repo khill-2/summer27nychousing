@@ -71,6 +71,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
+	mux.HandleFunc("POST /alerts", s.importMail)
 	mux.HandleFunc("POST /inbox", s.inbox)
 	mux.HandleFunc("POST /settings", s.saveSettings)
 	mux.HandleFunc("POST /logout", a.logout)
@@ -82,7 +83,11 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc https://tile.openstreetmap.org; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
-		r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
+		limit := int64(32 << 10)
+		if r.URL.Path == "/alerts" {
+			limit += 2 << 20
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		if r.Method == "POST" && r.ParseForm() != nil {
 			http.Error(w, "Invalid or oversized form", 400)
 			return

@@ -5,6 +5,10 @@
 <form method="post" action="/inbox">
 <textarea aria-label="Listing links" rows="3" required name="links" placeholder="One listing URL per line"></textarea>
 <button class="primary">Queue links</button></form>
+<form method="post" enctype="multipart/form-data" action="/alerts">
+<label>Saved email (.eml, up to 2 MiB)<input type="file" name="message" accept=".eml,message/rfc822" required></label>
+<button>Extract listing links</button></form>
+<p>Only supported direct links are queued. The email is discarded.</p>
 {{range .Leads}}
 <div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.URL}}</a>
 <span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>
