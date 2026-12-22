@@ -13,6 +13,13 @@ func Seed(db *store.Store) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := seedHomes(db); err != nil {
+		return nil, err
+	}
+	return map[string]string{"Alex": string(hash), "Sam": string(hash)}, nil
+}
+
+func seedHomes(db *store.Store) error {
 	ctx := context.Background()
 	homes := []struct {
 		area, note, start, stage string
@@ -35,13 +42,26 @@ func Seed(db *store.Store) (map[string]string, error) {
 		}
 		user := []string{"Alex", "Sam"}[i%2]
 		if err := db.Add(ctx, c, user); err != nil {
-			return nil, err
+			return err
 		}
 		if h.stage != "" {
 			if err := db.Act(ctx, int64(i+1), 0, user, h.stage); err != nil {
-				return nil, err
+				return err
 			}
 		}
 	}
-	return map[string]string{"Alex": string(hash), "Sam": string(hash)}, nil
+	return nil
+}
+
+// Homes returns a fixed guest dataset, separate from the shared database.
+func Homes() ([]listing.Listing, error) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		return nil, err
+	}
+	defer db.Close()
+	if err = seedHomes(db); err != nil {
+		return nil, err
+	}
+	return db.List(context.Background())
 }
