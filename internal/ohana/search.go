@@ -33,6 +33,12 @@ type Hit struct {
 	Home      listing.Candidate
 }
 
+// The Midtown edge follows the street grid roughly along 59th Street.
+// The separate commute screen rejects points outside Manhattan.
+func inCorridor(lat, lng float64) bool {
+	return lat >= 40.699 && lat <= 40.7645-0.42*(lng+73.973)
+}
+
 func (h Home) match(s listing.Settings) (Hit, bool) {
 	link := alerts.Direct(h.URL)
 	if !strings.HasPrefix(link, "https://liveohana.ai/listing/") || h.PlaceType != "entire_home" || h.Bedrooms < float64(s.Bedrooms) || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > float64(s.Budget)/100 {
@@ -48,7 +54,7 @@ func (h Home) match(s listing.Settings) (Hit, bool) {
 	if c.Available.End == "" {
 		c.Available.End = s.Stay.End
 	}
-	if c.Available.Nights() == 0 || s.Stay.Fit(c.Available) == "No fit" {
+	if !inCorridor(c.Lat, c.Lng) || c.Available.Nights() == 0 || s.Stay.Fit(c.Available) == "No fit" {
 		return Hit{}, false
 	}
 	return Hit{Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
@@ -92,7 +98,7 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 // Search sends a fixed borough envelope. Both private destinations stay local.
 func Search(ctx context.Context, client *http.Client, s listing.Settings) (hits []Hit, checked int, limited bool, err error) {
 	args := map[string]any{
-		"bounds": map[string]float64{"north": 40.884, "south": 40.699, "west": -74.022, "east": -73.90},
+		"bounds": map[string]float64{"north": 40.775, "south": 40.699, "west": -74.022, "east": -73.95},
 		"moveIn": s.Stay.Start, "moveOut": s.Stay.End, "minBedrooms": max(1, s.Bedrooms),
 		"placeType": "entire_home", "maxMonthlyPrice": s.Budget / 100, "pageSize": 24,
 	}
