@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"summer27nychousing/internal/discovery"
+	"summer27nychousing/internal/listing"
 )
 
 // Keep advertised rents separate from the roommates' confirmed costs.
@@ -39,4 +40,32 @@ func observe(ctx context.Context, tx *sql.Tx, h discovery.Hit) (int, error) {
 	}
 	_, err = tx.ExecContext(ctx, `UPDATE candidates SET payload=$1,snapshot=$2,seen_at=$3 WHERE site=$4 AND source_id=$5 AND dismissed=0`, c.URL, string(raw), now, c.Site, c.SiteListingID)
 	return int(n), err
+}
+
+type AdvertisedRent struct {
+	Date      string
+	Rent      listing.Cents
+	FromPrice bool
+}
+
+// AdvertisedHistory follows the source identity even after a lead is saved.
+func (s *Store) AdvertisedHistory(ctx context.Context, site, id string) ([]AdvertisedRent, error) {
+	rows, err := s.db.QueryContext(ctx, `SELECT observed,rent,starting FROM lead_prices WHERE site=$1 AND source_id=$2 ORDER BY id DESC LIMIT 30`, site, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var history []AdvertisedRent
+	for rows.Next() {
+		var r AdvertisedRent
+		var epoch int64
+		var starting int
+		if err := rows.Scan(&epoch, &r.Rent, &starting); err != nil {
+			return nil, err
+		}
+		r.Date = time.Unix(epoch, 0).UTC().Format("Jan 2, 2006 15:04")
+		r.FromPrice = starting == 1
+		history = append(history, r)
+	}
+	return history, rows.Err()
 }

@@ -21,7 +21,7 @@ func TestSearch(t *testing.T) {
 	b.Action = "Pass"
 	b.Status = listing.Hidden
 	b.Available.Start = "2027-06-04"
-	for query, id := range map[string]int64{"q=EAST&beds&budget&fit=full": 1, "fit=flex&sort=price": 2, "stage=archived": 2, "stage=Shortlist": 1, "stage=active": 1} {
+	for query, id := range map[string]int64{"q=EAST&beds&budget&fit=full": 1, "sort=value": 2, "fit=flex&sort=price": 2, "stage=archived": 2, "stage=Shortlist": 1, "stage=active": 1} {
 		f, _ := url.ParseQuery(query)
 		got := search([]listing.Listing{a, b}, f, s)
 		if len(got) == 0 || got[0].ID != id {
@@ -35,7 +35,7 @@ func TestCommuteReview(t *testing.T) {
 	rows := make([]listing.Listing, 4)
 	rows[0].Lat, rows[0].Lng = 40.7402, -73.9988
 	rows[1].Lat, rows[1].Lng = 40.712, -74.016 // only the second commute fits
-	rows[2].Lat, rows[2].Lng = 40.69, -73.99  // outside Manhattan
+	rows[2].Lat, rows[2].Lng = 40.69, -73.99   // outside Manhattan
 	if got := search(rows, nil, s); len(got) != 1 || !got[0].Trips.Fits() {
 		t.Fatal(got)
 	}

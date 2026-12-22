@@ -80,6 +80,8 @@
 <label class="wide">Note<input name="note" value="{{.Form.Get "note"}}"></label>
 <button class="primary">{{if .Editing}}Save changes{{else}}Add listing{{end}}</button>
 {{if .Editing}}<a href="/">Cancel</a>{{end}}</form>
+{{if .Advertised}}<details><summary>Advertised rent · last {{len .Advertised}} observations</summary>
+{{range .Advertised}}<p>{{.Date}} UTC · {{if .FromPrice}}From {{end}}{{money .Rent}}/mo</p>{{end}}</details>{{end}}
 {{if .Quotes}}<h3>Price history</h3>
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 {{end}}</div>
@@ -109,6 +111,7 @@
 <select name="commute" aria-label="Commute"><option value="">Both within limits</option>
 <option value="review" {{if eq ($f.Get "commute") "review"}}selected{{end}}>Review excluded</option></select>
 <select name="sort" aria-label="Sort"><option value="">Newest</option>
+<option value="value" {{if eq ($f.Get "sort") "value"}}selected{{end}}>Balance rent and commute</option>
 <option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option>
 <option value="commute" {{if eq ($f.Get "sort") "commute"}}selected{{end}}>Shortest max commute</option></select>
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>

@@ -5,6 +5,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"summer27nychousing/internal/commute"
 	"summer27nychousing/internal/listing"
 )
 
@@ -51,6 +52,13 @@ func search(rows []listing.Listing, f url.Values, s listing.Settings) []listing.
 		slices.SortStableFunc(results, func(a, b listing.Listing) int {
 			return cmp.Compare(max(a.Trips.First.Minutes, a.Trips.Second.Minutes), max(b.Trips.First.Minutes, b.Trips.Second.Minutes))
 		})
+	}
+	if f.Get("sort") == "value" && !review && s.Budget > 0 {
+		// Weight rent and the more constrained trip equally relative to their caps.
+		score := func(l listing.Listing) float64 {
+			return float64(l.Monthly(s.Months))/float64(s.Budget) + max(float64(l.Trips.First.Minutes)/commute.DatadogLimit, float64(l.Trips.Second.Minutes)/commute.CitiLimit)
+		}
+		slices.SortStableFunc(results, func(a, b listing.Listing) int { return cmp.Compare(score(a), score(b)) })
 	}
 	if f.Get("sort") == "price" {
 		slices.SortStableFunc(results, func(a, b listing.Listing) int {

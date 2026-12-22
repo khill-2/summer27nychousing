@@ -32,6 +32,7 @@ type priceAlert struct {
 	Offer discovery.Hit
 }
 type view struct {
+	Advertised       []store.AdvertisedRent
 	Drops            []priceAlert
 	Guest            bool
 	Stipend          Stipend
@@ -228,7 +229,21 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		v.Filter.Del("lead")
 		for _, lead := range v.Leads {
 			if strconv.FormatInt(lead.ID, 10) == raw {
+				v.Advertised, err = s.db.AdvertisedHistory(r.Context(), lead.Site, lead.SourceID)
+				if err != nil {
+					failure(w, err)
+					return
+				}
 				v.Form = url.Values{"link": {lead.URL}}
+				// Rows queued before snapshot storage may only have the last report.
+				if lead.Snapshot == nil {
+					for _, h := range v.Daily.Hits {
+						if h.Home.Site == lead.Site && h.Home.SiteListingID == lead.SourceID {
+							lead.Snapshot = &h
+							break
+						}
+					}
+				}
 				if h := lead.Snapshot; h != nil {
 					v.Form.Set("address", h.Home.Address)
 					v.Form.Set("rent", h.Home.Rent.String()[1:])
@@ -249,6 +264,11 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		v.Filter.Del("edit")
 		for _, l := range rows {
 			if strconv.FormatInt(l.ID, 10) == raw {
+				v.Advertised, err = s.db.AdvertisedHistory(r.Context(), l.Site, l.SiteListingID)
+				if err != nil {
+					failure(w, err)
+					return
+				}
 				v.Editing = l.ID
 				v.Form = editValues(l)
 				v.Quotes, err = s.db.History(r.Context(), l.ID)

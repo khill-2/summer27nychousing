@@ -83,6 +83,7 @@ func TestDailyDashboard(t *testing.T) {
 	if _, err = db.SaveDaily(ctx, report{}); err != nil {
 		t.Fatal(err)
 	}
+	check("/?lead=1", "Advertised rent")
 	check("/?lead=1", `name="rent" value="4200.00"`)
 	c.Rent = 440000
 	if err = db.Add(ctx, c, "Alex"); err != nil {
