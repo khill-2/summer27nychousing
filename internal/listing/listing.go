@@ -18,9 +18,10 @@ type Source struct{ Site, SiteListingID, URL string }
 type Candidate struct {
 	Source
 	Price
-	Available          Window
-	Neighborhood, Note string
-	Beds               int
+	Available                   Window
+	Neighborhood, Note, Address string
+	Lat, Lng                    float64
+	Beds                        int
 }
 type Listing struct {
 	Candidate

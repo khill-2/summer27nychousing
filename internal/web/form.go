@@ -48,6 +48,15 @@ func candidate(f url.Values) (listing.Candidate, error) {
 		return c, invalidForm("Use a specific listing link.")
 	}
 	c.Neighborhood = strings.TrimSpace(f.Get("neighborhood"))
+	c.Address = strings.TrimSpace(f.Get("address"))
+	if c.Address != "" && f.Get("located") == c.Address {
+		lat, e1 := strconv.ParseFloat(f.Get("lat"), 64)
+		lng, e2 := strconv.ParseFloat(f.Get("lng"), 64)
+		if e1 != nil || e2 != nil || !(lat >= 40.47 && lat <= 40.93 && lng >= -74.27 && lng <= -73.68) {
+			return c, invalidForm("Select a New York City address.")
+		}
+		c.Lat, c.Lng = lat, lng
+	}
 	c.Note = strings.TrimSpace(f.Get("note"))
 	c.Beds, err = strconv.Atoi(f.Get("beds"))
 	if err != nil || c.Beds < 0 || c.Beds > 99 || c.Neighborhood == "" {

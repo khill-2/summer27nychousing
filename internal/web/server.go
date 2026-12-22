@@ -55,6 +55,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	}
 	s := server{a, db, settings, page}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /location.js", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, "location.js") })
 	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, "style.css") })
 	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
 	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +72,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	protected := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 		if r.Method == "POST" && r.ParseForm() != nil {

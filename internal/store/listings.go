@@ -18,8 +18,8 @@ func (s *Store) Add(ctx context.Context, c listing.Candidate, user string) error
 	}
 	defer tx.Rollback()
 	var id int64
-	err = tx.QueryRowContext(ctx, `INSERT INTO listings(neighborhood,beds,start,end,note,added_by)
- VALUES(?,?,?,?,?,?) RETURNING id`, c.Neighborhood, c.Beds, c.Available.Start, c.Available.End, c.Note, user).Scan(&id)
+	err = tx.QueryRowContext(ctx, `INSERT INTO listings(neighborhood,beds,start,end,note,added_by,address,lat,lng)
+ VALUES(?,?,?,?,?,?,?,?,?) RETURNING id`, c.Neighborhood, c.Beds, c.Available.Start, c.Available.End, c.Note, user, c.Address, c.Lat, c.Lng).Scan(&id)
 	if err != nil {
 		return err
 	}
@@ -44,7 +44,7 @@ func (s *Store) Add(ctx context.Context, c listing.Candidate, user string) error
 }
 
 func (s *Store) List(ctx context.Context) ([]listing.Listing, error) {
-	rows, err := s.db.QueryContext(ctx, `SELECT l.id,l.neighborhood,l.beds,l.start,l.end,l.note,l.added,l.added_by,l.revision,
+	rows, err := s.db.QueryContext(ctx, `SELECT l.id,l.neighborhood,l.beds,l.start,l.end,l.note,l.address,l.lat,l.lng,l.added,l.added_by,l.revision,
  s.site,s.site_listing_id,s.url,p.rent,p.fees,p.cleaning,p.utilities,
  coalesce(a.action,''),coalesce(a.actor,'')
  FROM listings l JOIN listing_sources s ON s.rowid=(SELECT min(rowid) FROM listing_sources WHERE listing_id=l.id)
@@ -59,7 +59,7 @@ func (s *Store) List(ctx context.Context) ([]listing.Listing, error) {
 	for rows.Next() {
 		var l listing.Listing
 		var added int64
-		err = rows.Scan(&l.ID, &l.Neighborhood, &l.Beds, &l.Available.Start, &l.Available.End, &l.Note, &added, &l.AddedBy, &l.Revision,
+		err = rows.Scan(&l.ID, &l.Neighborhood, &l.Beds, &l.Available.Start, &l.Available.End, &l.Note, &l.Address, &l.Lat, &l.Lng, &added, &l.AddedBy, &l.Revision,
 			&l.Site, &l.SiteListingID, &l.URL, &l.Rent, &l.Fees, &l.Cleaning, &l.Utilities, &l.Action, &l.Actor)
 		if err != nil {
 			return nil, err

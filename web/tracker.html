@@ -23,6 +23,7 @@
 <button class="primary">Sign in</button></form></section></main>
 {{else}}
 <main>
+<script defer src="/location.js"></script>
 <small>SUMMER 2027 · NEW YORK CITY</small>
 <h1>Apartment search</h1>
 <p>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget</p>
@@ -30,6 +31,13 @@
 <details {{if or .Form (not .Total)}}open{{end}}><summary>Quick add</summary>
 <form class="grid" method="post" action="/listings">
 <label class="wide">Listing link<input type="url" required name="link" placeholder="https://" value="{{.Form.Get "link"}}"></label>
+<div class="wide">
+<label>Street address (optional)<input name="address" value="{{.Form.Get "address"}}"></label>
+<input type="hidden" name="located" value="{{.Form.Get "located"}}">
+<input type="hidden" name="lat" value="{{.Form.Get "lat"}}">
+<input type="hidden" name="lng" value="{{.Form.Get "lng"}}">
+<button type="button" id="lookup">Find with NYC GeoSearch</button>
+<div id="matches" aria-live="polite"></div></div>
 <label>Neighborhood<input required name="neighborhood" value="{{.Form.Get "neighborhood"}}"></label>
 <label>Bedrooms<input type="number" min="0" max="99" required name="beds" value="{{or (.Form.Get "beds") .Bedrooms}}"></label>
 <label>Check-in<input type="date" required name="start" value="{{or (.Form.Get "start") .Stay.Start}}"></label>
@@ -62,6 +70,7 @@
 <div class="line"><h2><a href="{{.URL}}" rel="noreferrer">{{.Neighborhood}} ↗</a></h2>
 {{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} / mo all-in</strong></div>
 <p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em>{{$.Stay.Fit .Available}}</em></p>
+{{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p>{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
 <form method="post" action="/listings/{{.ID}}?{{$.Filter.Encode}}">

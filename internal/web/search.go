@@ -12,7 +12,7 @@ func search(rows []listing.Listing, f url.Values, s listing.Settings) []listing.
 	q := strings.ToLower(strings.TrimSpace(f.Get("q")))
 	results := make([]listing.Listing, 0, len(rows))
 	for _, l := range rows {
-		if !strings.Contains(strings.ToLower(strings.Join([]string{l.Neighborhood, l.Site, l.Note, l.AddedBy}, " ")), q) {
+		if !strings.Contains(strings.ToLower(strings.Join([]string{l.Neighborhood, l.Site, l.Address, l.Note, l.AddedBy}, " ")), q) {
 			continue
 		}
 		switch f.Get("stage") {
