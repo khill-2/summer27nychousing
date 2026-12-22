@@ -1,0 +1,150 @@
+package web
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"html/template"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"strconv"
+	"time"
+
+	"summer27nychousing/internal/listing"
+	"summer27nychousing/internal/store"
+	assets "summer27nychousing/web"
+)
+
+type server struct {
+	*auth
+	db       *store.Store
+	settings listing.Settings
+	page     *template.Template
+}
+type view struct {
+	listing.Settings
+	User, Error string
+	Form        url.Values
+	Rows        []listing.Listing
+}
+
+func age(added time.Time) string {
+	hours := int(time.Since(added).Hours())
+	if hours < 1 {
+		return "just now"
+	}
+	if hours < 24 {
+		return fmt.Sprintf("%dh ago", hours)
+	}
+	return fmt.Sprintf("%dd ago", hours/24)
+}
+
+func New(db *store.Store, settings listing.Settings, users map[string]string, secure bool) (http.Handler, error) {
+	if settings.Months < 1 || settings.Stay.Nights() == 0 {
+		return nil, errors.New("invalid search window")
+	}
+	a, err := newAuth(users, secure)
+	if err != nil {
+		return nil, err
+	}
+	page, err := template.New("tracker.html").Funcs(template.FuncMap{"age": age}).ParseFS(assets.Files, "tracker.html")
+	if err != nil {
+		return nil, err
+	}
+	s := server{a, db, settings, page}
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, "style.css") })
+	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
+	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
+		if !a.login(w, r) {
+			s.render(w, 401, view{Error: "Incorrect username or password."})
+			return
+		}
+		http.Redirect(w, r, "/", 303)
+	})
+	mux.HandleFunc("POST /logout", a.logout)
+	mux.HandleFunc("GET /{$}", s.listings)
+	mux.HandleFunc("POST /listings", s.listings)
+	mux.HandleFunc("POST /listings/{id}", s.listings)
+	protected := http.NewCrossOriginProtection().Handler(mux)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
+		if r.Method == "POST" && r.ParseForm() != nil {
+			http.Error(w, "Invalid or oversized form", 400)
+			return
+		}
+		protected.ServeHTTP(w, r)
+	}), nil
+}
+
+func (s *server) listings(w http.ResponseWriter, r *http.Request) {
+	v := view{User: s.user(r), Settings: s.settings}
+	if v.User == "" {
+		http.Redirect(w, r, "/login", 303)
+		return
+	}
+	status := 200
+	if r.Method == "POST" {
+		err := s.change(r, v.User)
+		switch {
+		case err == nil:
+			http.Redirect(w, r, "/", 303)
+			return
+		case errors.Is(err, store.ErrDuplicate):
+			status, v.Error = 409, "This listing is already saved."
+		case errors.Is(err, store.ErrConflict):
+			status, v.Error = 409, "Listing changed. Review the latest decision below."
+		default:
+			var bad invalidForm
+			if !errors.As(err, &bad) {
+				failure(w, err)
+				return
+			}
+			status, v.Error, v.Form = 422, bad.Error(), r.PostForm
+		}
+	}
+	rows, err := s.db.List(r.Context())
+	if err != nil {
+		failure(w, err)
+		return
+	}
+	v.Rows = rows
+	s.render(w, status, v)
+}
+
+type invalidForm struct{ error }
+
+func (s *server) change(r *http.Request, user string) error {
+	if raw := r.PathValue("id"); raw != "" {
+		id, e1 := strconv.ParseInt(raw, 10, 64)
+		rev, e2 := strconv.ParseInt(r.PostForm.Get("revision"), 10, 64)
+		if e1 != nil || e2 != nil {
+			return store.ErrConflict
+		}
+		return s.db.Act(r.Context(), id, rev, user, r.PostForm.Get("action"))
+	}
+	c, err := candidate(r.PostForm)
+	if err != nil {
+		return invalidForm{err}
+	}
+	return s.db.Add(r.Context(), c, user)
+}
+
+func (s *server) render(w http.ResponseWriter, status int, v view) {
+	var buf bytes.Buffer
+	if err := s.page.Execute(&buf, v); err != nil {
+		failure(w, err)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
+	buf.WriteTo(w)
+}
+func failure(w http.ResponseWriter, err error) {
+	slog.Error("request failed", "error", err)
+	http.Error(w, "Unable to complete request", 500)
+}
