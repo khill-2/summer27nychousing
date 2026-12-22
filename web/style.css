@@ -150,3 +150,7 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 #photo-viewer form {display:flex;align-items:center;gap:8px;margin-top:8px;font:13px var(--mono)}
 #photo-viewer button {padding:7px}
 #photo-viewer button:last-child {margin-left:auto}
+#stipend {margin-bottom:16px;font-size:14px}
+#stipend summary::after {content:" +"}
+#stipend[open] summary::after {content:" −"}
+#stipend small {display:block;color:var(--muted);margin-top:10px;max-width:84ch}

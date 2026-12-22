@@ -85,6 +85,7 @@
 {{end}}</div>
 {{if .Sample}}<p class="sample-note">Public Ohana examples · Dec 22, 2026. Dates and prices may fall outside your search. Check availability and utilities at the source.{{if .Guest}} Open the shared list for your daily matches.{{end}}</p>{{end}}
 {{$f := .Filter}}
+{{if not .Sample}}{{template "stipend" .}}{{end}}
 {{if not .Sample}}{{template "daily" .}}{{end}}
 {{$a := index .Offices 0}}{{$b := index .Offices 1}}
 <details class="rules" id="commutes">

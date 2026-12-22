@@ -97,6 +97,14 @@ func sharedSearch(t *testing.T, db *store.Store) {
 		return request(nil, "/login", url.Values{"user": {name}, "password": {"test"}}, 303).Result().Cookies()[0]
 	}
 	alex, sam := login("alex"), login("sam")
+	stipend := url.Values{"gross": {"1234.56"}, "rate": {"41.35"}}
+	request(nil, "/stipend", stipend, 401)
+	request(alex, "/stipend", stipend, 303)
+	for _, cookie := range []*http.Cookie{alex, sam, nil} {
+		if strings.Contains(request(cookie, "/", nil, 200).Body.String(), "1234.56") != (cookie == alex) {
+			t.Fatal("personal stipend isolation")
+		}
+	}
 	request(alex, "/", nil, 200)
 	form := url.Values{"address": {"Test"}, "located": {"Test"}, "lat": {"40.7402"}, "lng": {"-73.9988"}, "link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-23"}, "note": {"<script>"}}
 	request(alex, "/listings", form, 422)

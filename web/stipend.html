@@ -1,0 +1,15 @@
+{{define "stipend"}}
+<details id="stipend" {{if .Filter.Has "stipend"}}open{{end}}>
+<summary>My housing stipend</summary>
+<p>Only your account sees these amounts. The shared budget stays the same.</p>
+<form method="post" action="/stipend" class="grid">
+<label>One-time gross ($)<input name="gross" required inputmode="decimal" value="{{slice .Stipend.Gross.String 1}}"></label>
+<label>Withholding (%)<input name="rate" required inputmode="decimal" value="{{slice .Stipend.Rate.String 1}}"></label>
+<button class="primary">Save estimate</button>
+</form>
+{{if .Stipend.Gross}}
+<p>Estimated payout <strong>{{money .Stipend.Net}}</strong> · Your remaining share at the budget limit <strong>{{money (.Stipend.Gap .Settings)}}</strong> over {{.Months}} billing months.</p>
+{{end}}
+<small>41.35% assumes 22% federal, 11.70% NY State and 7.65% Social Security and Medicare on a separate taxable payment. Excludes NYC resident tax. Enter 0 if you know the net amount. Final tax may differ.</small>
+</details>
+{{end}}
