@@ -58,7 +58,41 @@ table {border-collapse:collapse;width:100%;font-size:14px}
 th,td {text-align:left;padding:10px;border-bottom:1px solid #d3dedd;white-space:nowrap}
 .select {display:flex;gap:12px;align-items:center}
 .select button {visibility:hidden}
-.select:has(:checked) button {visibility:visible}
 textarea {width:100%;padding:10px;border-radius:8px;font:inherit;border:1px solid #b8cbcc}
 .lead {display:flex;align-items:center;gap:10px;border-top:1px solid #d3dedd;margin-top:10px;flex-wrap:wrap}
 .lead a:first-child {flex:1;overflow-wrap:anywhere;min-width:130px}
+
+/* Shared search workspace */
+nav,.dashboard {width:min(1180px,92%)}
+.dashboard {padding-top:32px}
+.heading {display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
+.heading>div {margin-right:auto}
+.heading>details {margin:0;padding:10px 16px;font-size:14px;border-radius:10px}
+.heading>details[open],.heading>[role=alert] {flex-basis:100%;order:4}
+.heading>.settings {order:3;flex-basis:100%;background:transparent;border:none;color:#496070;padding:0}
+.heading>#editor:not([open]) {background:#07675f;color:white}
+#editor:not([open]) summary {list-style:none}
+.filters {padding:16px;border:1px solid #d3dedd;background:#fff;border-radius:12px;gap:10px;font-size:14px}
+.filters label {white-space:nowrap}
+.filters input[name=q] {min-width:180px;font-size:15px}
+.filters .primary {margin:0}
+.compare {padding:0;margin:12px 0;font-size:14px;background:transparent;border:0}
+.results>section>h2 {margin:8px 0 18px;font-size:18px}
+.results>section {min-width:0}
+article {overflow-wrap:anywhere}
+article .line strong {font-size:20px}
+article .line span {font-size:13px;font-weight:500}
+article h2 a {text-decoration:none;color:#153955}
+article p {margin:9px 0;font-size:15px}
+article .meta,.select {font-size:13px}
+article .select {border-top:1px solid #ebeee8;flex-wrap:wrap;margin:12px 0 6px}
+.select button {padding:5px 10px;font-size:13px}
+em {display:inline-block;font-style:normal;padding:3px 9px;font-size:13px;border-radius:16px;background:#ffefd9;color:#884610}
+em[data-fit="Full fit"] {background:#d9f3e7;color:#07675f}
+button[value="Shortlist"] {background:#153955;color:white}
+button:hover,summary:hover,a:hover {filter:brightness(.85)}
+@media(max-width:720px){
+ .heading>.settings {line-height:2}
+ .filters select {max-width:100%}
+ .grid input {min-width:0}
+}

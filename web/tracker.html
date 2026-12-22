@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Summer 27 · NYC Housing</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
 <header><nav><strong><b>27</b> Summer in NYC</strong>
 {{if .User}}<form method="post" action="/logout">{{.User}} <button>Sign out</button></form>{{end}}</nav></header>
@@ -22,10 +23,11 @@
 <label>Password<input required type="password" autocomplete="current-password" name="password"></label>
 <button class="primary">Sign in</button></form></section></main>
 {{else}}
-<main>
+<main class="dashboard">
 <script defer src="/location.js"></script>
-<small>SUMMER 2027 · NEW YORK CITY</small>
-<h1>Apartment search</h1>
+<div class="heading"><div><small>SUMMER 2027 · NEW YORK CITY</small>
+<h1>Apartment search</h1></div>
+{{template "inbox" .}}
 <details class="settings"><summary>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget · Edit search</summary>
 <form method="post" class="grid" action="/settings">
 <label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
@@ -35,8 +37,7 @@
 <label>Monthly budget ($)<input name="budget" required inputmode="decimal" value="{{slice .Budget.String 1}}"></label>
 <button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
-{{template "inbox" .}}
-<details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}Quick add{{end}}</summary>
+<details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}＋ Add listing{{end}}</summary>
 <form class="grid" method="post" action="/listings{{if .Editing}}/{{.Editing}}?{{.Filter.Encode}}{{end}}">
 {{if .Editing}}<input type="hidden" name="revision" value="{{.Form.Get "revision"}}"><input type="hidden" name="action" value="Edit">{{end}}
 <label class="wide">Listing link<input type="url" required name="link" {{if .Editing}}readonly{{end}} placeholder="https://" value="{{.Form.Get "link"}}"></label>
@@ -60,6 +61,7 @@
 {{if .Editing}}<a href="/?{{.Filter.Encode}}">Cancel</a>{{end}}</form>
 {{if .Quotes}}<h3>Price history</h3>
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
+</div>
 {{$f := .Filter}}
 <form class="filters" action="/">
 <input name="q" aria-label="Search" placeholder="Neighborhood, source or note" value="{{$f.Get "q"}}">
@@ -75,7 +77,7 @@
 <option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option></select>
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
 <label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
-<button>Apply</button><a href="/">Reset</a></form>
+<button class="primary">Apply</button><a href="/">Reset</a></form>
 {{if .Rows}}{{template "compare" .}}{{end}}
 <div class="results">
 <aside hidden>
@@ -87,13 +89,13 @@
 <section><h2>Listings · {{len .Rows}} of {{.Total}}</h2>
 {{range .Rows}}
 <article id="home-{{.ID}}" data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="{{.Monthly $.Months}}">
-<div class="line"><h2><a href="{{.URL}}" rel="noreferrer">{{.Neighborhood}} ↗</a></h2>
-{{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} / mo all-in</strong></div>
-<p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em>{{$.Stay.Fit .Available}}</em></p>
+<div class="line"><h2><a href="{{.URL}}" rel="noreferrer" target="_blank">{{.Neighborhood}} ↗</a></h2>
+{{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} <span>/ mo all-in</span></strong></div>
+<p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em data-fit="{{$.Stay.Fit .Available}}">{{$.Stay.Fit .Available}}</em></p>
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
-<p>{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
-<div class="select"><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
+<p class="meta">{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
+<div class="select"><a href="/?{{$.Filter.Encode}}&amp;edit={{.ID}}#editor">Edit &amp; history</a><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
 <form method="post" action="/listings/{{.ID}}?{{$.Filter.Encode}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
@@ -101,8 +103,7 @@
 <button name="action" value="Contacted">Contacted</button>
 <button name="action" value="Pass">Pass</button>
 <button name="action" value="Gone">Gone</button>{{end}}
-{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}
-<a href="/?{{$.Filter.Encode}}&amp;edit={{.ID}}#editor">Edit &amp; history</a></form>
+{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
 </article>
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </section></div></main>{{end}}
