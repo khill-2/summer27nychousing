@@ -32,6 +32,16 @@ func (s *Store) SaveDaily(ctx context.Context, d discovery.Report) (discovery.Re
 		if err != nil {
 			return discovery.Report{}, err
 		}
+		for _, h := range d.Hits {
+			if h.Home.Site != p.Site {
+				continue
+			}
+			reopened, err := observe(ctx, tx, h)
+			if err != nil {
+				return discovery.Report{}, err
+			}
+			n += reopened
+		}
 		d.Sources[i].Added = n
 		d.Added += n
 	}

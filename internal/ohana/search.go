@@ -43,7 +43,7 @@ func (h Home) match(s listing.Settings) (discovery.Hit, bool) {
 	if c.Available.End == "" {
 		c.Available.End = s.Stay.End
 	}
-	return discovery.Hit{Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
+	return discovery.Hit{FromPrice: h.MonthlyPrice.IsFromPrice, Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
 }
 
 type page struct {

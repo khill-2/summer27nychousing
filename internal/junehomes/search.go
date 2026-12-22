@@ -54,7 +54,7 @@ func (a apartment) hit(cards map[string]string, stay listing.Window) (discovery.
 		stay.Start = max(stay.Start, date.Format(time.DateOnly))
 	}
 	count, _ := strconv.Atoi(beds[1])
-	h := discovery.Hit{Title: a.Name, Home: listing.Candidate{
+	h := discovery.Hit{FromPrice: true, Title: a.Name, Home: listing.Candidate{
 		Source: listing.Source{URL: a.URL, Site: u.Host, SiteListingID: u.EscapedPath()},
 		Price:  listing.Price{Rent: listing.Cents(price * 100)}, Beds: count, Available: stay,
 		Lat: a.Geo.Latitude, Lng: a.Geo.Longitude, Address: a.Address.StreetAddress,

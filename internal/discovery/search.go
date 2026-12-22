@@ -9,7 +9,11 @@ import (
 
 type Search func(context.Context, *http.Client, listing.Settings) ([]Hit, int, bool, error)
 
+// DropThreshold is the minimum combined monthly reduction worth revisiting.
+const DropThreshold listing.Cents = 10000
+
 type Hit struct {
+	FromPrice bool
 	PhotoURLs []string
 	Title     string
 	Home      listing.Candidate

@@ -3,10 +3,16 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
+	"time"
 )
 
 type Lead struct {
+	Snapshot                  *discovery.Hit
+	Seen                      string
+	Previous                  listing.Cents
 	ID                        int64
 	URL, User, Site, SourceID string
 }
@@ -52,7 +58,8 @@ func importLinks(ctx context.Context, tx *sql.Tx, sources []listing.Source, user
 }
 
 func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,payload,added_by,COALESCE(site,''),COALESCE(source_id,'') FROM candidates WHERE dismissed=0 ORDER BY id DESC")
+	rows, err := s.db.QueryContext(ctx, `SELECT id,payload,added_by,COALESCE(site,''),COALESCE(source_id,''),COALESCE(snapshot,''),COALESCE(seen_at,0),
+ COALESCE((SELECT rent FROM lead_prices p WHERE p.site=c.site AND p.source_id=c.source_id ORDER BY p.id DESC LIMIT 1 OFFSET 1),0) FROM candidates c WHERE dismissed=0 ORDER BY id DESC`)
 	if err != nil {
 		return nil, err
 	}
@@ -60,8 +67,16 @@ func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
 	var leads []Lead
 	for rows.Next() {
 		var l Lead
-		if err := rows.Scan(&l.ID, &l.URL, &l.User, &l.Site, &l.SourceID); err != nil {
+		var raw string
+		var seen int64
+		if err := rows.Scan(&l.ID, &l.URL, &l.User, &l.Site, &l.SourceID, &raw, &seen, &l.Previous); err != nil {
 			return nil, err
+		}
+		if raw != "" {
+			if err := json.Unmarshal([]byte(raw), &l.Snapshot); err != nil {
+				return nil, err
+			}
+			l.Seen = time.Unix(seen, 0).UTC().Format("Jan 2, 2006")
 		}
 		leads = append(leads, l)
 	}
@@ -69,6 +84,8 @@ func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
 }
 
 func (s *Store) Dismiss(ctx context.Context, id int64) error {
-	_, err := s.db.ExecContext(ctx, "UPDATE candidates SET dismissed=1, payload='' WHERE id=$1", id)
+	_, err := s.db.ExecContext(ctx, `UPDATE candidates SET dismissed=1, payload='',snapshot=NULL,
+ dismissed_rent=(SELECT rent FROM lead_prices p WHERE p.site=candidates.site AND p.source_id=candidates.source_id ORDER BY p.id DESC LIMIT 1)
+ WHERE id=$1 AND dismissed=0`, id)
 	return err
 }
