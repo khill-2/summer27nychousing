@@ -93,3 +93,27 @@ limiting for public traffic. Back up PostgreSQL before updates.
 `make test lint` runs unit and HTTP integration tests, vet and Staticcheck.
 `go test -race ./...` checks for data races with a local C toolchain.
 Set TEST_POSTGRES to a disposable database URL to also run the isolated PostgreSQL suite. See [the milestone brief](docs/PLAN.md) for scope.
+
+## Manhattan commutes
+
+Use **Edit** on the shared search to pin both offices before adding a home.
+Only Manhattan pins qualify. Each person must have a door-to-door estimate
+of at most 25 minutes for a weekday 9 AM arrival in New York. Changing offices
+recomputes matches. Filters → Review excluded recovers previously saved homes
+with missing or unsuitable routes. Unverified links can wait in Inbox.
+
+The Vercel server accepts private defaults via OFFICES, a JSON array of two
+objects with Name, Address, Lat and Lng fields. Saved settings override these
+defaults. Public samples use independent example destinations. Selecting Find
+sends the typed address to NYC GeoSearch. Routing runs locally on the server.
+
+Walking assumes a rotated street grid at 80 m/min. Subway estimates include
+walks, three minutes to board, up to one scheduled transfer, 90 seconds to
+exit and early arrival. Times round up. Barriers, buses, delays and holiday
+service are unmodeled. The MTA feed ends May 15, 2027, before the stay.
+Refresh and check the routes manually before committing to an apartment.
+
+Download NYC Planning's [NTA GeoJSON](https://data.cityofnewyork.us/d/9nt8-h7nd)
+and the [MTA subway feed](https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip).
+With Shapely 2 installed, run `python scripts/commute.py nyc.json subway.zip`,
+check the feed dates, update the timetable notice and run `make test lint`.

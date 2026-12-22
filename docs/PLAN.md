@@ -15,3 +15,10 @@ Reconstructed from the pasted Milestone 1 brief. The original PLAN.md was unavai
 Acceptance requires both accounts to add and see listings and make test to pass.
 The users handle alert email, saved searches and Ohana testing. MapLibre, NYC GeoSearch
 and filters follow in M2. Further authentication hardening is planned for M6.
+
+## Updated search requirements
+
+Both people need a weekday 9 AM arrival within 25 minutes door to door.
+Require Manhattan housing and check each office independently. Display both
+estimates and retain previously saved exclusions for review. Keep destinations
+private. The current walking and subway estimates need summer schedule verification.
