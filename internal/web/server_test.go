@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"golang.org/x/crypto/bcrypt"
-	"summer27nychousing/internal/listing"
+	"summer27nychousing/internal/demo"
 	"summer27nychousing/internal/store"
 )
 
@@ -59,7 +59,9 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	h, err := New(db, listing.Summer(), map[string]string{"alex": string(hash), "sam": string(hash)}, false)
+	settings := demo.Settings()
+	settings.Offices[0].Name = "Private HQ"
+	h, err := New(db, settings, map[string]string{"alex": string(hash), "sam": string(hash)}, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -84,7 +86,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	guest := func(cookie *http.Cookie) {
 		t.Helper()
 		page := request(cookie, "/?edit=1&lead=1", nil, 200).Body.String()
-		if !strings.Contains(page, "Sample listings") || !strings.Contains(page, "West Village") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
+		if strings.Contains(page, "Private HQ") || !strings.Contains(page, "Sample listings") || !strings.Contains(page, "West Village") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
 			t.Fatal("guest page must contain only sample data")
 		}
 	}
@@ -96,7 +98,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	}
 	alex, sam := login("alex"), login("sam")
 	request(alex, "/", nil, 200)
-	form := url.Values{"link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-21"}, "note": {"<script>"}}
+	form := url.Values{"address": {"Test"}, "located": {"Test"}, "lat": {"40.7402"}, "lng": {"-73.9988"}, "link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-21"}, "note": {"<script>"}}
 	request(alex, "/listings", form, 422)
 	form.Set("rent", "5100")
 	request(alex, "/listings", form, 303)
@@ -112,7 +114,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 		}
 	}
 	request(alex, "/listings/1", url.Values{"revision": {"1"}, "action": {"Undo"}}, 303)
-	request(sam, "/settings", url.Values{"bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-21"}, "end": {"2027-08-21"}}, 303)
+	request(sam, "/settings", url.Values{"0name": {"Private HQ"}, "0address": {"A"}, "0located": {"A"}, "0lat": {"40.7506"}, "0lng": {"-73.9935"}, "1name": {"B"}, "1address": {"B"}, "1located": {"B"}, "1lat": {"40.735"}, "1lng": {"-73.9905"}, "bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-21"}, "end": {"2027-08-21"}}, 303)
 	request(sam, "/inbox", url.Values{"links": {"https://example.org/3\nhttps://example.org/3"}}, 303)
 	page = request(alex, "/?home=1&home=2&q=Chelsea", nil, 200).Body.String()
 	for _, want := range []string{"$5,600", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"summer27nychousing/internal/commute"
 	"summer27nychousing/internal/listing"
 )
 
@@ -58,14 +59,11 @@ func candidate(f url.Values) (listing.Candidate, error) {
 	c.Source = source
 	c.Neighborhood = strings.TrimSpace(f.Get("neighborhood"))
 	c.Address = strings.TrimSpace(f.Get("address"))
-	if c.Address != "" && f.Get("located") == c.Address {
-		lat, e1 := strconv.ParseFloat(f.Get("lat"), 64)
-		lng, e2 := strconv.ParseFloat(f.Get("lng"), 64)
-		if e1 != nil || e2 != nil || !(lat >= 40.47 && lat <= 40.93 && lng >= -74.27 && lng <= -73.68) {
-			return c, invalidForm("Select a New York City address.")
-		}
-		c.Lat, c.Lng = lat, lng
+	point, err := pin(f, "")
+	if err != nil {
+		return c, err
 	}
+	c.Lat, c.Lng = point.Lat, point.Lng
 	c.Note = strings.TrimSpace(f.Get("note"))
 	c.Beds, err = strconv.Atoi(f.Get("beds"))
 	if err != nil || c.Beds < 0 || c.Beds > 99 || c.Neighborhood == "" {
@@ -102,4 +100,15 @@ func editValues(l listing.Listing) url.Values {
 		f.Set("lng", strconv.FormatFloat(l.Lng, 'f', -1, 64))
 	}
 	return f
+}
+
+func pin(f url.Values, prefix string) (commute.Point, error) {
+	address := strings.TrimSpace(f.Get(prefix + "address"))
+	lat, e1 := strconv.ParseFloat(f.Get(prefix+"lat"), 64)
+	lng, e2 := strconv.ParseFloat(f.Get(prefix+"lng"), 64)
+	p := commute.Point{Lat: lat, Lng: lng}
+	if address == "" || address != f.Get(prefix+"located") || e1 != nil || e2 != nil || !p.Manhattan() {
+		return commute.Point{}, invalidForm("Choose a Manhattan address from NYC GeoSearch to check both commutes.")
+	}
+	return p, nil
 }

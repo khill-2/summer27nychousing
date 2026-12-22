@@ -22,6 +22,22 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	settings := listing.Settings{Stay: stay, Budget: budget, Bedrooms: beds, Months: months}
+	for i := range settings.Offices {
+		prefix := strconv.Itoa(i)
+		point, err := pin(f, prefix)
+		if err != nil {
+			http.Error(w, "Pin both office addresses in Manhattan before saving.", 422)
+			return
+		}
+		office := &settings.Offices[i]
+		office.Point = point
+		office.Address = f.Get(prefix + "address")
+		office.Name = f.Get(prefix + "name")
+		if office.Name == "" || len(office.Name) > 60 {
+			http.Error(w, "Give each office a short name.", 422)
+			return
+		}
+	}
 	if err := s.db.SaveSettings(r.Context(), settings); err != nil {
 		failure(w, err)
 		return

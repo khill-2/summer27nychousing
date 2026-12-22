@@ -102,3 +102,6 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .unlock form {display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:16px 0}
 .unlock label {flex:1;min-width:150px}
 .unlock p {flex-basis:100%;margin:0}
+.settings .pin {display:grid;grid-template-columns:1fr 2fr auto;align-items:end;gap:8px}
+.pin [aria-live] {grid-column:1/-1}
+@media(max-width:680px){.settings .pin {grid-template-columns:1fr}}
