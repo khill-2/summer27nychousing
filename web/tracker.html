@@ -89,7 +89,7 @@
 {{if not .Sample}}{{template "daily" .}}{{end}}
 {{$a := index .Offices 0}}{{$b := index .Offices 1}}
 <details class="rules" id="commutes">
-<summary>Manhattan · 25 min each · Weekdays by 9 AM</summary>
+<summary>Manhattan · {{$a.Name}} ≤25 min · {{$b.Name}} ≤20 min · Weekdays by 9 AM</summary>
 <p>{{if .Sample}}Sample destinations{{else}}Shared destinations{{end}}</p>
 {{range $i,$o:=.Offices}}<p {{if .Manhattan}}data-office="{{.Name}}" data-address="{{.Address}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}}>{{template "brand" .Name}} · {{or .Address "Set an address in Edit"}}</p>{{end}}
 <p>Door-to-door estimates include walking, station access and scheduled subway service with up to one transfer. No buses or live delays. The timetable ends May 15, 2027. Recheck summer trips before booking.</p>
@@ -106,7 +106,7 @@
 <select name="fit" aria-label="Dates"><option value="">Any dates</option>
 <option value="full" {{if eq ($f.Get "fit") "full"}}selected{{end}}>Full stay</option>
 <option value="flex" {{if eq ($f.Get "fit") "flex"}}selected{{end}}>Up to 14 nights missing</option></select>
-<select name="commute" aria-label="Commute"><option value="">Both within 25 min</option>
+<select name="commute" aria-label="Commute"><option value="">Both within limits</option>
 <option value="review" {{if eq ($f.Get "commute") "review"}}selected{{end}}>Review excluded</option></select>
 <select name="sort" aria-label="Sort"><option value="">Newest</option>
 <option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option>
@@ -133,7 +133,7 @@
 <script defer src="/photos.js"></script>
 <dialog id="photo-viewer" aria-label="Listing photos"><img alt="" referrerpolicy="no-referrer"><form method="dialog"><button type="button" data-step="-1">Previous</button><output></output><button type="button" data-step="1">Next</button><button>Close</button></form></dialog>
 <section class="results">
-{{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over 25 minutes, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
+{{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over a commute limit, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
 {{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>{{if .Sample}}Rent{{else}}All-in{{end}} / mo</span><span>Status</span></div>{{end}}
 {{range .Rows}}
 <article id="home-{{.ID}}" {{if .Trips.Fits}}data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}} data-times="{{.Trips.First}} / {{.Trips.Second}}" data-cost="{{money (.Monthly $.Months)}}">

@@ -46,7 +46,7 @@ func TestBothCommutesRequired(t *testing.T) {
 		one, two int
 		want     bool
 	}{
-		{25, 25, true}, {10, 26, false}, {26, 10, false}, {0, 12, false}, {22, 0, false},
+		{25, 20, true}, {19, 21, false}, {21, 19, true}, {10, 26, false}, {26, 10, false}, {0, 12, false}, {22, 0, false},
 	} {
 		var j Journeys
 		j.First.Minutes, j.Second.Minutes = tc.one, tc.two

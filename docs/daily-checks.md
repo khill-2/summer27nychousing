@@ -13,7 +13,7 @@ bedrooms and maximum monthly price. It reads up to five pages of 24 homes
 within 22 seconds. A partial search is labeled. Failed searches preserve
 the previous results. A zero-result search is a successful check.
 
-Manhattan boundary, date gap (up to 14 nights) and both 25-minute commute
+Manhattan boundary, date gap (up to 14 nights) and both commute
 checks run locally. Ohana deliberately offsets locations. Published rents
 include the platform fee and can exclude utilities or vary by month. Review
 the exact dates, costs and street address before saving a lead. Estimates can

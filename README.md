@@ -97,7 +97,7 @@ Set TEST_POSTGRES to a disposable database URL to also run the isolated PostgreS
 
 Use **Edit** on the shared search to pin both offices before adding a home.
 Only Manhattan pins qualify. Each person must have a door-to-door estimate
-of at most 25 minutes for a weekday 9 AM arrival in New York. Changing offices
+of at most 25 minutes to Datadog or 20 minutes to Citi for a weekday 9 AM arrival in New York. Changing offices
 recomputes matches. Filters → Review excluded recovers previously saved homes
 with missing or unsuitable routes. Unverified links can wait in Inbox.
 

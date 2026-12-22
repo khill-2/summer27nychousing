@@ -4,7 +4,9 @@ import "summer27nychousing/internal/commute"
 
 type Journeys struct{ First, Second commute.Trip }
 
-func (j Journeys) Fits() bool    { return j.First.Fits() && j.Second.Fits() }
+func (j Journeys) Fits() bool {
+	return j.First.Within(commute.DatadogLimit) && j.Second.Within(commute.CitiLimit)
+}
 func (j Journeys) Pending() bool { return j.First.Minutes == 0 || j.Second.Minutes == 0 }
 
 func (s Settings) Plans() [2]commute.Plan {

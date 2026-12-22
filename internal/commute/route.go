@@ -8,7 +8,10 @@ import (
 	"fmt"
 )
 
-const Limit = 25
+const (
+	DatadogLimit = 25
+	CitiLimit    = 20
+)
 
 type Trip struct {
 	Minutes int
@@ -21,7 +24,7 @@ func (t Trip) String() string {
 	}
 	return fmt.Sprintf("%d min", t.Minutes)
 }
-func (t Trip) Fits() bool { return t.Minutes > 0 && t.Minutes <= Limit }
+func (t Trip) Within(limit int) bool { return t.Minutes > 0 && t.Minutes <= limit }
 
 //go:embed subway.json.gz
 var feed []byte

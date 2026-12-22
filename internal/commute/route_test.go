@@ -19,7 +19,7 @@ func TestBorough(t *testing.T) {
 
 func TestRoutes(t *testing.T) {
 	for _, minutes := range []int{0, 1, 24, 25, 26, 50} {
-		if (Trip{Minutes: minutes}).Fits() != (minutes > 0 && minutes <= 25) {
+		if (Trip{Minutes: minutes}).Within(DatadogLimit) != (minutes > 0 && minutes <= 25) {
 			t.Fatal(minutes)
 		}
 	}
@@ -27,7 +27,7 @@ func TestRoutes(t *testing.T) {
 	if got := To(Point{}).From(home); got.Minutes != 0 {
 		t.Fatal(got)
 	}
-	if got := To(Point{40.753, -73.977}).From(home); !got.Fits() || got.Route != "Walk" {
+	if got := To(Point{40.753, -73.977}).From(home); !got.Within(DatadogLimit) || got.Route != "Walk" {
 		t.Fatal(got)
 	}
 	if got := To(Point{40.713, -74.004}).From(home); got.Route == "" || got.Route == "Walk" || got.Minutes < 10 {

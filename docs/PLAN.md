@@ -18,7 +18,7 @@ and filters follow in M2. Further authentication hardening is planned for M6.
 
 ## Updated search requirements
 
-Both people need a weekday 9 AM arrival within 25 minutes door to door.
+Both people need a weekday 9 AM arrival within 25 minutes to Datadog and 20 minutes to Citi door to door.
 Focus Ohana on FiDi through Midtown. Require Manhattan housing and check each office independently. Display both
 estimates and retain previously saved exclusions for review. Keep destinations
 private. The current walking and subway estimates need summer schedule verification.

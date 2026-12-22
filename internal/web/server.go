@@ -285,7 +285,7 @@ func (s *server) change(r *http.Request, user string, settings listing.Settings)
 			}
 			i := slices.IndexFunc(rows, func(l listing.Listing) bool { return l.ID == id })
 			if i < 0 || !rows[i].JourneysTo(settings.Plans()).Fits() {
-				return invalidForm("Both commutes must be within 25 minutes.")
+				return invalidForm("Check the commute limits for both offices.")
 			}
 		}
 		if action != "Edit" {
@@ -301,7 +301,7 @@ func (s *server) change(r *http.Request, user string, settings listing.Settings)
 		return invalidForm("Check both office pins and the apartment location. No route found.")
 	}
 	if !trips.Fits() {
-		return invalidForm(fmt.Sprintf("Over 25 minutes. %s · %s, %s · %s.", settings.Offices[0].Name, trips.First, settings.Offices[1].Name, trips.Second))
+		return invalidForm(fmt.Sprintf("Commute too long. %s · %s (max 25), %s · %s (max 20).", settings.Offices[0].Name, trips.First, settings.Offices[1].Name, trips.Second))
 	}
 	if id != 0 {
 		return s.db.Update(r.Context(), id, rev, c, user)
