@@ -9,12 +9,16 @@ Vercel sends it as a bearer token. The job has no mailbox or email dependency.
 
 The job runs these searches concurrently with a 20-second search deadline.
 
-- [Ohana MCP](https://liveohana.ai/claude) searches up to five pages of 24 whole homes with stay dates, bedroom minimum, price cap and geographic bounds.
+- [Ohana MCP](https://liveohana.ai/claude) searches up to ten pages of 24 whole homes with stay dates, bedroom minimum, price cap and geographic bounds.
 - [Landing public API](https://www.hellolanding.com/api/public/tools) searches up to three pages of 40 New York metro homes using stay dates, bedrooms and monthly budget. The tracker excludes homes outside Manhattan.
 - [June Homes](https://junehomes.com/llms.txt) publishes apartment offers as structured data on its Manhattan search pages. The tracker reads up to five pages and checks earliest move-in. Checkout and final pricing require confirmation. These results are hidden when filtering by date fit.
 
 Each source shows its own counts and last successful check. Failed searches
-retain prior leads with a warning. Repeated checks do not re-add dismissed links.
+retain prior leads with a warning. A failed page gets one retry within the
+search deadline. If a later page fails or the page cap is reached, the
+dashboard labels the completed pages as partial. Server logs report the first
+reason each offer failed the screen. A valid empty response differs from
+an unreadable page.
 
 Airbnb, Facebook Marketplace and Furnished Finder require manual searches
 until authorized inventory access is available. Use the dashboard shortcuts
@@ -29,8 +33,20 @@ include the platform fee and can exclude utilities or vary by month. Review
 the exact dates, costs and street address before saving a lead. Estimates can
 miss homes near a boundary. The job never contacts a host or makes a booking.
 
-The dashboard shows current pending results and a timestamp. Older links
-remain in Inbox. Dismissal suppresses replay by normalized source identity.
+The dashboard shows current pending results. Inbox keeps the last eligible
+snapshot when a home disappears, including photo links that can expire.
+Review or edit a home to see its last 30 advertised prices. Each successful
+observation of an eligible home adds a price, even when unchanged. Offers
+filtered out by the provider or local screen are absent from this history.
+“From” marks starting prices. Verify those rates for your dates.
+
+A combined monthly rent drop of at least $100 from dismissal reopens the
+lead. A dismissal without an observed price uses the next eligible quote as
+its baseline. Saved or passed homes get a separate alert against saved rent.
+Gone homes stay hidden. An alert never edits user-entered prices or stages.
+The optional balanced sort weights monthly cost relative to budget and the
+larger fraction of either commuter’s time limit equally for qualifying homes.
+
 Saved homes keep their manually entered terms. The map follows filtered
 results. Focus a price pin to compare its two estimates. Dotted lines show
 connections only. Drag or zoom either map. Fit restores the overview.
