@@ -28,6 +28,7 @@ type server struct {
 }
 type view struct {
 	Guest            bool
+	Stipend          Stipend
 	Account, Changed bool
 	Sample           bool
 	Leads            []store.Lead
@@ -106,6 +107,7 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 		mux.HandleFunc("POST /alerts", s.importMail)
 		mux.HandleFunc("POST /inbox", s.inbox)
 		mux.HandleFunc("POST /settings", s.saveSettings)
+		mux.HandleFunc("POST /stipend", s.saveStipend)
 		mux.HandleFunc("POST /logout", a.logout)
 
 		mux.HandleFunc("POST /listings", s.listings)
@@ -153,6 +155,11 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v.Settings = settings
+	v.Stipend.Rate = 4135
+	if err := s.db.State(r.Context(), "stipend/"+v.User, &v.Stipend); err != nil {
+		failure(w, err)
+		return
+	}
 	status := 200
 	if r.Method == "POST" {
 		err := s.change(r, v.User, settings)
