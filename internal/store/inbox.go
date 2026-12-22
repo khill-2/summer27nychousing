@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"database/sql"
 	"summer27nychousing/internal/listing"
 )
 
@@ -22,6 +23,17 @@ func (s *Store) Import(ctx context.Context, sources []listing.Source, user strin
 		return 0, err
 	}
 	defer tx.Rollback()
+	added, err := importLinks(ctx, tx, sources, user)
+	if err != nil {
+		return 0, err
+	}
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return added, nil
+}
+
+func importLinks(ctx context.Context, tx *sql.Tx, sources []listing.Source, user string) (int, error) {
 	added := 0
 	for _, source := range sources {
 		result, err := tx.ExecContext(ctx, `INSERT INTO candidates(payload,added_by,site,source_id)
@@ -35,9 +47,6 @@ func (s *Store) Import(ctx context.Context, sources []listing.Source, user strin
 			return 0, err
 		}
 		added += int(n)
-	}
-	if err := tx.Commit(); err != nil {
-		return 0, err
 	}
 	return added, nil
 }

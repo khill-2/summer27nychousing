@@ -20,18 +20,7 @@ type provider struct {
 	name, site string
 	search     discovery.Search
 }
-type sourceStatus struct {
-	Name, Site, Success      string
-	Checked, Eligible, Added int
-	Limited, Failed          bool
-}
-type report struct {
-	Sources          []sourceStatus
-	Attempt, Success string
-	Checked, Added   int
-	Limited, Failed  bool
-	Hits             []discovery.Hit
-}
+type report = discovery.Report
 
 func bearer(r *http.Request, secret string) bool {
 	return len(secret) >= 32 && subtle.ConstantTimeCompare([]byte(r.Header.Get("Authorization")), []byte("Bearer "+secret)) == 1
@@ -66,10 +55,6 @@ func (s *server) daily(w http.ResponseWriter, r *http.Request) {
 		failure(w, err)
 		return
 	}
-	if err := s.db.SaveState(ctx, "daily", d); err != nil {
-		failure(w, err)
-		return
-	}
 	w.Header().Set("Content-Type", "application/json")
 	if d.Failed {
 		w.WriteHeader(http.StatusBadGateway)
@@ -84,7 +69,7 @@ func (s *server) check(ctx context.Context, settings listing.Settings, old repor
 	deadline, cancel := context.WithTimeout(ctx, 20*time.Second)
 	defer cancel()
 	type result struct {
-		sourceStatus
+		discovery.SourceStatus
 		hits []discovery.Hit
 	}
 	results := make([]result, len(providers))
@@ -92,7 +77,7 @@ func (s *server) check(ctx context.Context, settings listing.Settings, old repor
 	for i, p := range providers {
 		wg.Go(func() {
 			hits, n, limited, err := p.search(deadline, http.DefaultClient, settings)
-			results[i] = result{sourceStatus{Name: p.name, Site: p.site, Checked: n, Limited: limited, Failed: err != nil}, hits}
+			results[i] = result{discovery.SourceStatus{Name: p.name, Site: p.site, Checked: n, Limited: limited, Failed: err != nil}, hits}
 		})
 	}
 	wg.Wait()
@@ -112,34 +97,17 @@ func (s *server) check(ctx context.Context, settings listing.Settings, old repor
 				}
 			}
 		} else {
-			sources := make([]listing.Source, len(r.hits))
-			for i, h := range r.hits {
-				sources[i] = h.Home.Source
-			}
-			added, err := s.db.Import(ctx, sources, r.Name)
-			if err != nil {
-				return report{}, err
-			}
-			r.Added, r.Eligible, r.Success = added, len(r.hits), d.Attempt
+			r.Eligible, r.Success = len(r.hits), d.Attempt
 			d.Failed = false
 			d.Success = d.Attempt
 			d.Checked += r.Checked
-			d.Added += added
+
 			d.Limited = d.Limited || r.Limited
 			d.Hits = append(d.Hits, r.hits...)
 		}
-		d.Sources = append(d.Sources, r.sourceStatus)
+		d.Sources = append(d.Sources, r.SourceStatus)
 	}
-	return d, nil
-}
-
-func (d report) Stale(site string) bool {
-	for _, p := range d.Sources {
-		if site == p.Site {
-			return p.Failed
-		}
-	}
-	return d.Failed
+	return s.db.SaveDaily(ctx, d)
 }
 
 // Only show current, pending leads. Recheck after either person edits settings.
