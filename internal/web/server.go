@@ -61,7 +61,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 			s.render(w, 401, view{Error: "Incorrect username or password."})
 			return
 		}
-		http.Redirect(w, r, "/", 303)
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /{$}", s.listings)
@@ -84,7 +84,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	v := view{User: s.user(r), Settings: s.settings}
 	if v.User == "" {
-		http.Redirect(w, r, "/login", 303)
+		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
 	status := 200
@@ -92,7 +92,7 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		err := s.change(r, v.User)
 		switch {
 		case err == nil:
-			http.Redirect(w, r, "/", 303)
+			http.Redirect(w, r, "/", http.StatusSeeOther)
 			return
 		case errors.Is(err, store.ErrDuplicate):
 			status, v.Error = 409, "This listing is already saved."
@@ -116,7 +116,9 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	s.render(w, status, v)
 }
 
-type invalidForm struct{ error }
+type invalidForm string
+
+func (e invalidForm) Error() string { return string(e) }
 
 func (s *server) change(r *http.Request, user string) error {
 	if raw := r.PathValue("id"); raw != "" {
@@ -129,7 +131,7 @@ func (s *server) change(r *http.Request, user string) error {
 	}
 	c, err := candidate(r.PostForm)
 	if err != nil {
-		return invalidForm{err}
+		return err
 	}
 	return s.db.Add(r.Context(), c, user)
 }

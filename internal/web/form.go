@@ -1,7 +1,6 @@
 package web
 
 import (
-	"errors"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -17,7 +16,7 @@ func amount(value string) (listing.Cents, error) {
 		return 0, nil
 	}
 	if !dollars.MatchString(value) {
-		return 0, errors.New("Enter dollar amounts with up to two decimal places.")
+		return 0, invalidForm("Enter dollar amounts with up to two decimal places.")
 	}
 	whole, fraction, _ := strings.Cut(value, ".")
 	n, err := strconv.ParseInt(whole+(fraction + "00")[:2], 10, 64)
@@ -28,7 +27,7 @@ func candidate(f url.Values) (listing.Candidate, error) {
 	var c listing.Candidate
 	u, err := url.Parse(strings.TrimSpace(f.Get("link")))
 	if err != nil || u.Hostname() == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
-		return c, errors.New("Enter a valid HTTP or HTTPS listing link.")
+		return c, invalidForm("Enter a valid HTTP or HTTPS listing link.")
 	}
 	c.URL = u.String()
 	c.Site = strings.TrimPrefix(strings.ToLower(u.Host), "www.")
@@ -46,17 +45,17 @@ func candidate(f url.Values) (listing.Candidate, error) {
 		c.SiteListingID = strings.Split(strings.TrimPrefix(u.Path, "/rooms/"), "/")[0]
 	}
 	if c.SiteListingID == "" {
-		return c, errors.New("Use a specific listing link.")
+		return c, invalidForm("Use a specific listing link.")
 	}
 	c.Neighborhood = strings.TrimSpace(f.Get("neighborhood"))
 	c.Note = strings.TrimSpace(f.Get("note"))
 	c.Beds, err = strconv.Atoi(f.Get("beds"))
 	if err != nil || c.Beds < 0 || c.Beds > 99 || c.Neighborhood == "" {
-		return c, errors.New("Enter a neighborhood and 0–99 bedrooms.")
+		return c, invalidForm("Enter a neighborhood and 0–99 bedrooms.")
 	}
 	c.Available = listing.Window{Start: f.Get("start"), End: f.Get("end")}
 	if c.Available.Nights() == 0 {
-		return c, errors.New("Check-out must follow check-in.")
+		return c, invalidForm("Check-out must follow check-in.")
 	}
 	for key, dest := range map[string]*listing.Cents{"rent": &c.Rent, "fees": &c.Fees, "cleaning": &c.Cleaning, "utilities": &c.Utilities} {
 		*dest, err = amount(f.Get(key))
@@ -65,7 +64,7 @@ func candidate(f url.Values) (listing.Candidate, error) {
 		}
 	}
 	if c.Rent == 0 {
-		return c, errors.New("Rent must be positive.")
+		return c, invalidForm("Rent must be positive.")
 	}
 	return c, nil
 }
