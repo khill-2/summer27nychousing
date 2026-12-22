@@ -35,6 +35,17 @@ Migrations run on startup. Back up the database before upgrading.
 Keep the service local during development. Remote use needs HTTPS, `-secure-cookie`
 and login rate limiting at the reverse proxy.
 
+## Changing your password
+
+Select your username in the top bar to open `/password`. Enter your current
+password and a new password twice. Saving signs you out on every device.
+Your housemate stays signed in.
+
+USER_ONE and USER_TWO define the allowed usernames. HASH_ONE and HASH_TWO
+seed bcrypt hashes on first use. The database keeps subsequent password
+changes across deployments. Changing a seed does not reset an existing
+account. Do not reuse usernames when inviting a different person.
+
 ## Comparing listings
 
 - Edit search updates both users’ preferences. Defaults live in `internal/listing.Summer`. May 21 to August 21, 2027 is a
@@ -72,6 +83,8 @@ create tables. Migrations run at startup under an advisory lock. Keep production
 and preview databases separate. Set USER_ONE, USER_TWO, HASH_ONE and HASH_TWO
 in Vercel environment settings using the bcrypt recipe above, without shell quotes.
 Use fresh private credentials. The sample logins are only for local demo mode.
+Vercel preview deployments without a database can set TRACKER_SAMPLE=1
+for a read-only example. Production always requires a database.
 The app limits login attempts by peer IP per process. Configure edge rate
 limiting for public traffic. Back up PostgreSQL before updates.
 
