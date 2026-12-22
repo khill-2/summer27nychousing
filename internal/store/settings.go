@@ -27,6 +27,6 @@ func (s *Store) SaveSettings(ctx context.Context, settings listing.Settings) err
 	if err != nil {
 		return err
 	}
-	_, err = s.db.ExecContext(ctx, "INSERT INTO settings VALUES('search',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", string(raw))
+	_, err = s.db.ExecContext(ctx, "INSERT INTO settings VALUES('search',$1) ON CONFLICT(key) DO UPDATE SET value=excluded.value", string(raw))
 	return err
 }

@@ -18,7 +18,7 @@ func (s *Store) Queue(ctx context.Context, sources []listing.Source, user string
 	defer tx.Rollback()
 	for _, source := range sources {
 		_, err = tx.ExecContext(ctx, `INSERT INTO candidates(payload,added_by,site,source_id)
- SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM listing_sources WHERE site=? AND site_listing_id=?)
+ SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM listing_sources WHERE site=$5 AND site_listing_id=$6)
  ON CONFLICT(site,source_id) DO NOTHING`, source.URL, user, source.Site, source.SiteListingID, source.Site, source.SiteListingID)
 		if err != nil {
 			return err
@@ -45,6 +45,6 @@ func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
 }
 
 func (s *Store) Dismiss(ctx context.Context, id int64) error {
-	_, err := s.db.ExecContext(ctx, "DELETE FROM candidates WHERE id=?", id)
+	_, err := s.db.ExecContext(ctx, "DELETE FROM candidates WHERE id=$1", id)
 	return err
 }
