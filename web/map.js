@@ -1,65 +1,96 @@
-const panel = document.querySelector("aside");
+const panel = document.querySelector(".map-panel");
 const mapRoot = document.querySelector("#map");
 const legend = document.querySelector("#legend");
-const cards = [...document.querySelectorAll("article[data-name]")];
-function locate(card) {
-  const {lat,lng} = card.dataset;
-  return {card,lat:+lat,lng:+lng};
-}
+const selector = document.querySelector("#focus");
+const jump = document.querySelector("#jump");
+const locate = card => ({card,lat:Number(card.dataset.lat),lng:Number(card.dataset.lng)});
+const offices = [...document.querySelectorAll("[data-office]")].map(locate);
+const homes = [...document.querySelectorAll("article[data-name]")].map(locate);
+const pins = [...offices,...homes];
+let areas = [], street;
+const nameOf = p => p.card.dataset.office || p.card.dataset.name;
+const labelOf = p => p.card.dataset.office || p.card.dataset.cost;
+
 function selectHome(pin) {
-  if (pin.card.dataset.office) {
-    const details = pin.card.closest("details");
-    details.open = true;
-    details.scrollIntoView();
-    return;
+  selector.value = pin?.card.id || "";
+  jump.hidden = !pin || offices.includes(pin);
+  if (!jump.hidden) jump.href = "#" + pin.card.id;
+  if (!pin) legend.textContent = homes.length + " homes · " + offices.length + " offices";
+  else if (offices.includes(pin)) legend.textContent = nameOf(pin) + " · " + pin.card.dataset.address;
+  else {
+    const times = pin.card.dataset.times.split(" / ");
+    legend.textContent = offices.map((o,i) => nameOf(o) + " " + times[i]).join(" · ");
   }
-  location.hash = pin.card.id;
-  pin.card.scrollIntoView({behavior:"smooth",block:"center"});
+  const visible = homes.includes(pin) ? [...offices,pin] : pins;
+  draw(visible,pin);
+  if (street) {
+    const bounds = new maplibregl.LngLatBounds();
+    for (const p of visible) bounds.extend([p.lng,p.lat]);
+    street.fitBounds(bounds,{padding:60,maxZoom:15});
+  }
 }
-function draw(areas, pins) {
-  const ns = "http://www.w3.org/2000/svg";
-  function node(parent, tag, attrs) {
-    const el = document.createElementNS(ns, tag);
+
+function draw(visible,selected) {
+  function node(parent,tag,attrs) {
+    const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
     for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
     parent.append(el);
     return el;
   }
+  mapRoot.replaceChildren();
+  const width = Math.max(310,panel.clientWidth), height = 352;
   const x = p => (p.lng+74)*7600, y = p => (41-p.lat)*10000;
-  const xs = pins.map(x), ys = pins.map(y);
-  const cx = (Math.max(...xs)+Math.min(...xs))/2;
-  const cy = (Math.max(...ys)+Math.min(...ys))/2;
-  const span = Math.max(1200,Math.max(...xs)-Math.min(...xs)+550,Math.max(...ys)-Math.min(...ys)+450);
-  const svg = node(mapRoot,"svg",{viewBox:[cx-span/2,cy-span/2,span,span].join(" "),"aria-label":"Approximate NYC locations"});
+  const xs = visible.map(x), ys = visible.map(y);
+  const cx = (Math.max(...xs)+Math.min(...xs))/2, cy = (Math.max(...ys)+Math.min(...ys))/2;
+  const scale = Math.max(0.65,(Math.max(...xs)-Math.min(...xs))/(width-158),(Math.max(...ys)-Math.min(...ys))/(height-95));
+  const svg = node(mapRoot,"svg",{viewBox:[0,0,width,height].join(" "),"aria-label":"Homes and offices in Manhattan"});
+  const land = node(svg,"g",{transform:"translate("+width/2+","+height/2+") scale("+1/scale+") translate("+(-cx)+","+(-cy)+")"});
   for (const area of areas) {
-    const path=node(svg,"path",{d:area.path,fill:area.park?"#abcfa7":"#faf7ee",stroke:"#d5d9cd","stroke-width":2});
-    node(path,"title",{}).textContent=area.name;
+    const path = node(land,"path",{d:area.path,fill:area.park?"#ddd":"#fafafa",stroke:"#c9c9c9","stroke-width":scale});
+    node(path,"title",{}).textContent = area.name;
+  }
+  const px = p => width/2+(x(p)-cx)/scale, py = p => height/2+(y(p)-cy)/scale;
+  if (homes.includes(selected)) for (const o of offices) {
+    node(svg,"line",{x1:px(o),y1:py(o),x2:px(selected),y2:py(selected),stroke:"#555","stroke-dasharray":"4 5"});
   }
   const occupied = [];
-  for (const pin of pins) {
-    const px=x(pin), py=y(pin), scale=span/400;
-    let top=py;
-    while (occupied.some(([a,b])=>Math.abs(px-a)<72*scale && Math.abs(top-b)<30*scale)) top-=31*scale;
-    occupied.push([px,top]);
-    node(svg,"line",{x1:px,y1:py,x2:px,y2:top,stroke:"#111","stroke-width":3});
-    const link=node(svg,"a",{href:"#"+(pin.card.id || "commutes"),transform:"translate("+px+","+top+") scale("+scale+")"});
-    node(link,"title",{}).textContent=pin.card.dataset.name || pin.card.dataset.office;
-    node(link,"rect",{x:-34,y:-13,width:68,height:26,rx:2});
-    node(link,"text",{y:4,"text-anchor":"middle"}).textContent=pin.card.dataset.letter || pin.card.dataset.cost.replace(/\.00$/,"");
+  for (const p of visible) {
+    const office = offices.includes(p);
+    const w = Math.min(146,Math.max(72,labelOf(p).length*8+24));
+    const left = Math.max(w/2+2,Math.min(width-w/2-2,px(p)));
+    let top = py(p)-20;
+    for (let i=0;i<24;i++) {
+      const test = py(p)-20+Math.ceil(i/2)*(i%2?34:-34);
+      if (test<17 || test>height-17) continue;
+      if (occupied.every(([a,b,c])=>Math.abs(left-a)>(w+c)/2+4 || Math.abs(test-b)>31)) {
+        top=test;
+        break;
+      }
+    }
+    occupied.push([left,top,w]);
+    node(svg,"line",{x1:px(p),y1:py(p),x2:left,y2:top,stroke:"#111"});
+    node(svg,"circle",{cx:px(p),cy:py(p),r:3});
+    const link = node(svg,"a",{href:"#map",transform:"translate("+left+","+top+")","aria-label":nameOf(p),"class":office?"hq":"price"});
+    link.onclick = event => {event.preventDefault();selectHome(p)};
+    node(link,"title",{}).textContent = nameOf(p);
+    node(link,"rect",{x:-w/2,y:-14,width:w,height:28,stroke:"#111","stroke-width":selected===p?3:1});
+    node(link,"text",{y:4,"text-anchor":"middle"}).textContent = labelOf(p).slice(0,16);
   }
 }
-async function initMap(){
-  const areas=await (await fetch("/districts.json")).json();
-  const pins=cards.map(locate);
-  for (const office of document.querySelectorAll("[data-office]")) {
-    pins.push(locate(office));
-  }
-  panel.hidden=false;
-  legend.textContent=cards.length+" homes · approximate pins";
-  draw(areas,pins);
-  streetToggle(pins);
-}
-if(cards.length) initMap().catch(()=>panel.hidden=true);
 
+async function initMap() {
+  if (!pins.length) return;
+  homes.forEach(p=>selector.add(new Option(nameOf(p)+" · "+labelOf(p),p.card.id)));
+  selector.onchange = ()=>selectHome(homes.find(p=>p.card.id===selector.value));
+  document.querySelectorAll(".office-choice").forEach((b,i)=>b.onclick=()=>selectHome(offices[i]));
+  panel.hidden=false;
+  streetToggle(pins);
+  selectHome();
+  areas=await (await fetch("/districts.json")).json();
+  selector.onchange();
+  window.addEventListener("resize",selector.onchange);
+}
+initMap().catch(()=>legend.textContent="Overview unavailable. Try the street map.");
 function loadLibrary() {
   if (window.maplibregl) return Promise.resolve();
   const root="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.";
@@ -90,7 +121,7 @@ function streetToggle(pins) {
   let map;
   button.onclick=async()=>{
     if(map){
-      map.remove();
+      street=null; map.remove();
       map=null;
       container.hidden=true;
       mapRoot.hidden=false;
@@ -112,7 +143,7 @@ function streetToggle(pins) {
       });
       mapRoot.hidden=true;
       button.textContent="Overview";
-      map.addControl(new maplibregl.NavigationControl());
+      street=map; map.addControl(new maplibregl.NavigationControl());
       const positions=new Map();
       for(const p of pins){
         const key=p.lng+","+p.lat;
@@ -125,7 +156,7 @@ function streetToggle(pins) {
         new maplibregl.Marker({element:marker,offset:[0,-36*n]}).setLngLat([p.lng,p.lat]).addTo(map);
       }
     } catch {
-      if(map) map.remove();
+      street=null; if(map) map.remove();
       map=null;
       container.hidden=true;
       mapRoot.hidden=false;
@@ -137,7 +168,7 @@ function streetToggle(pins) {
 // A map or comparison link opens the corresponding row, even on a deep link.
 function revealHome() {
   const row = document.getElementById(location.hash.slice(1));
-  if (row?.matches("article[data-name]")) row.querySelector("details").open = true;
+  if (row?.matches("article:has(.listing)")) row.querySelector("details").open = true;
 }
 window.addEventListener("hashchange", revealHome);
 revealHome();

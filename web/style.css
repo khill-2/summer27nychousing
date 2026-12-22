@@ -114,3 +114,17 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .discovery {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
 .discovery>a:first-child {flex:1 1 180px;font-weight:bold}
 @media(max-width:680px){.daily>span {display:block;margin:4px 0}}
+.map-panel {max-width:none;margin:0 0 20px;border-block:1px solid var(--rule);padding:10px 0}
+.map-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:13px var(--mono)}
+.map-controls strong {margin-right:auto;letter-spacing:1px;text-transform:uppercase}
+.map-controls button,.map-controls select {padding:6px 9px;font:13px var(--mono)}
+.map-controls select {max-width:min(250px,65vw)}
+.map-controls small {margin-left:auto}
+#map {background:#dedede}
+#map .hq rect,.office-choice {fill:white;border:2px solid #111}
+#map .hq text {fill:#111}
+#map .hq:hover rect,#map .hq:focus rect {fill:#ddd}
+#map a {cursor:pointer}
+#map a:hover text {text-decoration:underline}
+#legend {overflow-wrap:anywhere}
+@media(max-width:560px){.map-controls strong {display:none}.map-controls {gap:6px}}
