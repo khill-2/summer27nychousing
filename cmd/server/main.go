@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -44,7 +45,18 @@ func run() error {
 		os.Getenv("USER_ONE"): os.Getenv("HASH_ONE"),
 		os.Getenv("USER_TWO"): os.Getenv("HASH_TWO"),
 	}
-	handler, err := web.New(db, listing.Summer(), users, true)
+	settings := listing.Summer()
+	if raw := os.Getenv("OFFICES"); raw != "" {
+		if err := json.Unmarshal([]byte(raw), &settings.Offices); err != nil {
+			return errors.New("invalid office settings")
+		}
+		for _, o := range settings.Offices {
+			if o.Name == "" || !o.Manhattan() {
+				return errors.New("invalid office location")
+			}
+		}
+	}
+	handler, err := web.New(db, settings, users, true)
 	if err != nil {
 		return err
 	}

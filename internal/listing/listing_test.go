@@ -36,3 +36,18 @@ func TestMonthly(t *testing.T) {
 		}
 	}
 }
+
+func TestBothCommutesRequired(t *testing.T) {
+	for _, tc := range []struct {
+		one, two int
+		want     bool
+	}{
+		{25, 25, true}, {10, 26, false}, {26, 10, false}, {0, 12, false}, {22, 0, false},
+	} {
+		var j Journeys
+		j.First.Minutes, j.Second.Minutes = tc.one, tc.two
+		if j.Fits() != tc.want {
+			t.Errorf("unexpected fit for %v", tc)
+		}
+	}
+}

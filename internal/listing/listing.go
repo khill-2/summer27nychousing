@@ -2,6 +2,7 @@ package listing
 
 import (
 	"fmt"
+	"summer27nychousing/internal/commute"
 	"time"
 )
 
@@ -24,6 +25,7 @@ type Candidate struct {
 	Beds                        int
 }
 type Listing struct {
+	Trips Journeys
 	Candidate
 	ID                     int64
 	Status                 Status
@@ -33,13 +35,14 @@ type Listing struct {
 }
 
 type Settings struct {
+	Offices          [2]commute.Office
 	Stay             Window
 	Months, Bedrooms int
 	Budget           Cents
 }
 
 func Summer() Settings {
-	return Settings{Window{"2027-05-21", "2027-08-21"}, 3, 2, 540000}
+	return Settings{Stay: Window{"2027-05-21", "2027-08-21"}, Months: 3, Bedrooms: 2, Budget: 540000}
 }
 
 type Cents int64
