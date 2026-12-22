@@ -68,7 +68,7 @@ function draw() {
     node(overlay,"line",{x1:px(o),y1:py(o),x2:px(selected),y2:py(selected),stroke:"#555","stroke-dasharray":"4 5"});
   }
   const labels = node(overlay,"g",{"class":"places","pointer-events":"none"});
-  const occupied = [];
+  const occupied = [[28,29,56],[28,66,56],[28,103,56]]; // Reserve the corner for the map controls.
   for (const p of visible) {
     if (px(p)<0 || py(p)<0 || px(p)>width || py(p)>height) continue;
     const office = offices.includes(p);
@@ -106,12 +106,101 @@ function draw() {
 
 }
 
+let frame;
+function move(factor,from,to=from) {
+  const {cx,cy,scale} = camera;
+  const next = Math.max(0.08,Math.min(10,scale/factor));
+  // Anchor the same geographic point under the mouse or the pinch midpoint.
+  const wx = cx + from[0]*scale - to[0]*next;
+  const wy = cy + from[1]*scale - to[1]*next;
+  camera.cx = Math.max(-400,Math.min(1100,wx));
+  camera.cy = Math.max(900,Math.min(3400,wy));
+  camera.scale = next;
+  if (!frame) frame=requestAnimationFrame(()=>{frame=null;draw()});
+}
+
+function navigation() {
+  const controls = document.createElement("div");
+  controls.className="map-navigation";
+  mapRoot.append(controls);
+  function button(text,label,action) {
+    const b=document.createElement("button");
+    b.type="button";
+    b.textContent=text;
+    b.title=label;
+    b.setAttribute("aria-label",label);
+    b.onclick=action;
+    controls.append(b);
+  }
+  const zoom = factor => move(factor,[0,0]);
+  button("+","Zoom in",()=>zoom(1.5));
+  button("−","Zoom out",()=>zoom(1/1.5));
+  button("Fit","Fit all homes and offices",()=>selectHome());
+
+  svg.setAttribute("tabindex","0");
+  svg.setAttribute("aria-description","Drag or use arrow keys to pan. Pinch, double-click or use plus and minus to zoom. Home fits all pins.");
+  svg.onkeydown = e => {
+    const pan = {ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]};
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (Object.hasOwn(pan,e.key)) move(1,[0,0],pan[e.key]);
+    else if (e.key==="+" || e.key==="=") zoom(1.5);
+    else if (e.key==="-") zoom(1/1.5);
+    else if (e.key==="Home") selectHome();
+    else return;
+    e.preventDefault();
+    svg.focus({preventScroll:true});
+  };
+  function at(e) {
+    const box=svg.getBoundingClientRect();
+    return [e.clientX-box.left-box.width/2,e.clientY-box.top-box.height/2];
+  }
+  svg.ondblclick = e => {
+    if (!e.target.closest("a")) move(2,at(e));
+  };
+  svg.addEventListener("wheel",e=>{
+    // Let the page scroll until the user clicks the map or pinches a trackpad.
+    if (!e.ctrlKey && !svg.contains(document.activeElement)) return;
+    e.preventDefault();
+    const dy=e.deltaY*(e.deltaMode===0 ? 1 : 16);
+    move(Math.exp(-dy*(e.ctrlKey ? 0.01 : 0.002)),at(e));
+  },{passive:false});
+
+  const touches=new Map();
+  function gesture() {
+    const [a,b=a]=touches.values();
+    return {point:[(a[0]+b[0])/2,(a[1]+b[1])/2],size:Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))};
+  }
+  svg.ondragstart=()=>false;
+  svg.onpointerdown=e=>{
+    if (e.button!==0 || touches.size>=2) return;
+    touches.set(e.pointerId,at(e));
+    if (touches.size===1 && e.target.closest("a")) return; // Keep taps on pins clickable.
+    svg.focus({preventScroll:true});
+    for (const id of touches.keys()) svg.setPointerCapture(id);
+  };
+  svg.onpointermove=e=>{
+    if (!touches.has(e.pointerId)) return;
+    const before=gesture(), point=at(e);
+    if (!svg.hasPointerCapture(e.pointerId)) {
+      if (Math.hypot(before.point[0]-point[0],before.point[1]-point[1])<5) return;
+      svg.setPointerCapture(e.pointerId);
+    }
+    touches.set(e.pointerId,point);
+    const after=gesture();
+    move(after.size/before.size,before.point,after.point);
+  };
+  svg.onpointerup=svg.onpointercancel=e=>touches.delete(e.pointerId);
+  svg.onlostpointercapture=e=>{if (e.target===svg) touches.delete(e.pointerId)};
+  svg.onpointerleave=e=>{if (!svg.hasPointerCapture(e.pointerId)) touches.delete(e.pointerId)};
+}
+
 async function initMap() {
   if (!pins.length) return;
   homes.forEach(p=>selector.add(new Option(nameOf(p)+" · "+labelOf(p),p.card.id)));
   selector.onchange = ()=>selectHome(homes.find(p=>p.card.id===selector.value));
   document.querySelectorAll(".office-choice").forEach((b,i)=>b.onclick=()=>selectHome(offices[i]));
   panel.hidden=false;
+  navigation();
   streetToggle(pins);
   selectHome();
   areas=await (await fetch("/districts.json")).json();
@@ -121,7 +210,9 @@ async function initMap() {
     node(path,"title",{}).textContent = area.name;
   }
   draw();
-  window.addEventListener("resize",fit);
+  window.addEventListener("resize",()=>{
+    if (panel.clientWidth!==svg.viewBox.baseVal.width) fit();
+  });
 }
 initMap().catch(()=>legend.textContent="Overview unavailable. Try the street map.");
 function loadLibrary() {
