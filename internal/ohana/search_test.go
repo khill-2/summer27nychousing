@@ -18,7 +18,7 @@ func TestDailySearch(t *testing.T) {
 	client := &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
 		n++
 		b, _ := io.ReadAll(r.Body)
-		if strings.Contains(string(b), s.Offices[0].Name) || strings.Contains(string(b), s.Offices[1].Name) || !strings.Contains(string(b), "2027-05-22") || !strings.Contains(string(b), "2027-08-23") || !strings.Contains(string(b), `"north":40.775`) {
+		if strings.Contains(string(b), s.Offices[0].Name) || strings.Contains(string(b), s.Offices[1].Name) || !strings.Contains(string(b), "2027-05-22") || !strings.Contains(string(b), "2027-08-21") || !strings.Contains(string(b), `"north":40.775`) {
 			t.Fatal(string(b))
 		}
 		data := `{"result":{"structuredContent":{"results":[]}}}`

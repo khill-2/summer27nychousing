@@ -44,7 +44,7 @@ type Settings struct {
 }
 
 func Summer() Settings {
-	return Settings{Stay: Window{"2027-05-22", "2027-08-23"}, Months: 3, Bedrooms: 2, Budget: 540000}
+	return Settings{Stay: Window{"2027-05-22", "2027-08-21"}, Months: 3, Bedrooms: 2, Budget: 540000}
 }
 
 type Cents int64
@@ -91,3 +91,13 @@ func (p Price) Total(months int) Cents {
 	return (p.Rent+p.Utilities)*Cents(months) + p.Fees + p.Cleaning
 }
 func (p Price) Each(months int) Cents { return (p.Total(months) + Cents(months)) / (2 * Cents(months)) }
+
+// TravelOptions lists the four weekend stays around the internship. Stay is
+// their intersection, so a full fit covers at least one valid itinerary.
+// A custom window always uses exactly the dates entered.
+func (s Settings) TravelOptions() []Window {
+	if s.Stay != Summer().Stay {
+		return []Window{s.Stay}
+	}
+	return []Window{s.Stay, {s.Stay.Start, "2027-08-22"}, {"2027-05-21", s.Stay.End}, {"2027-05-21", "2027-08-22"}}
+}

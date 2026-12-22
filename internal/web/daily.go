@@ -47,8 +47,8 @@ func (s *server) daily(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	d, err = s.check(ctx, settings, d, []provider{
-		{"Ohana", "liveohana.ai", ohana.Search},
-		{"Landing", "hellolanding.com", landing.Search},
+		{"Ohana", "liveohana.ai", discovery.Weekends(ohana.Search)},
+		{"Landing", "hellolanding.com", discovery.Weekends(landing.Search)},
 		{"June Homes", "junehomes.com", junehomes.Search},
 	})
 	if err != nil {
