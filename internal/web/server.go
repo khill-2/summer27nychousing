@@ -24,9 +24,10 @@ type server struct {
 }
 type view struct {
 	listing.Settings
-	User, Error string
-	Form        url.Values
-	Rows        []listing.Listing
+	User, Error  string
+	Form, Filter url.Values
+	Total        int
+	Rows         []listing.Listing
 }
 
 func age(added time.Time) string {
@@ -92,7 +93,7 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		err := s.change(r, v.User)
 		switch {
 		case err == nil:
-			http.Redirect(w, r, "/", http.StatusSeeOther)
+			http.Redirect(w, r, (&url.URL{Path: "/", RawQuery: r.URL.Query().Encode()}).String(), http.StatusSeeOther)
 			return
 		case errors.Is(err, store.ErrDuplicate):
 			status, v.Error = 409, "This listing is already saved."
@@ -112,7 +113,9 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		failure(w, err)
 		return
 	}
-	v.Rows = rows
+	v.Filter = r.URL.Query()
+	v.Total = len(rows)
+	v.Rows = search(rows, v.Filter, v.Settings)
 	s.render(w, status, v)
 }
 

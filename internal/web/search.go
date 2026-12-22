@@ -1,0 +1,50 @@
+package web
+
+import (
+	"cmp"
+	"net/url"
+	"slices"
+	"strings"
+	"summer27nychousing/internal/listing"
+)
+
+func search(rows []listing.Listing, f url.Values, s listing.Settings) []listing.Listing {
+	q := strings.ToLower(strings.TrimSpace(f.Get("q")))
+	results := make([]listing.Listing, 0, len(rows))
+	for _, l := range rows {
+		if !strings.Contains(strings.ToLower(strings.Join([]string{l.Neighborhood, l.Site, l.Note, l.AddedBy}, " ")), q) {
+			continue
+		}
+		switch f.Get("stage") {
+		case "active":
+			if l.Status != listing.Active {
+				continue
+			}
+		case "archived":
+			if l.Status == listing.Active {
+				continue
+			}
+		case "Shortlist", "Contacted":
+			if l.Action != f.Get("stage") {
+				continue
+			}
+		}
+		if f.Has("budget") && l.Monthly(s.Months) > s.Budget {
+			continue
+		}
+		if f.Has("beds") && l.Beds < s.Bedrooms {
+			continue
+		}
+		fit := s.Stay.Fit(l.Available)
+		if f.Get("fit") == "full" && fit != "Full fit" || f.Get("fit") == "flex" && fit == "No fit" {
+			continue
+		}
+		results = append(results, l)
+	}
+	if f.Get("sort") == "price" {
+		slices.SortStableFunc(results, func(a, b listing.Listing) int {
+			return cmp.Compare(a.Monthly(s.Months), b.Monthly(s.Months))
+		})
+	}
+	return results
+}

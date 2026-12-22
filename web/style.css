@@ -38,3 +38,7 @@ svg {width:100%}
 nav {padding:12px 0}
 article,details {padding:16px}
 }
+.filters {display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.filters input[name=q] {flex:1;min-width:240px;margin:0}
+input[type=checkbox] {display:inline;width:auto;min-height:0;accent-color:#07675f}
+select {padding:10px;border:1px solid #b8cbcc;border-radius:8px;background:white;color:inherit;font-size:14px}

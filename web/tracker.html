@@ -27,7 +27,7 @@
 <h1>Apartment search</h1>
 <p>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget</p>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
-<details {{if or .Form (not .Rows)}}open{{end}}><summary>Quick add</summary>
+<details {{if or .Form (not .Total)}}open{{end}}><summary>Quick add</summary>
 <form class="grid" method="post" action="/listings">
 <label class="wide">Listing link<input type="url" required name="link" placeholder="https://" value="{{.Form.Get "link"}}"></label>
 <label>Neighborhood<input required name="neighborhood" value="{{.Form.Get "neighborhood"}}"></label>
@@ -40,7 +40,23 @@
 <label>Cleaning ($)<input inputmode="decimal" name="cleaning" placeholder="0" value="{{.Form.Get "cleaning"}}"></label>
 <label class="wide">Note<input name="note" value="{{.Form.Get "note"}}"></label>
 <button class="primary">Add listing</button></form></details>
-<h2>Listings · {{len .Rows}}</h2>
+{{$f := .Filter}}
+<form class="filters" action="/">
+<input name="q" aria-label="Search" placeholder="Neighborhood, source or note" value="{{$f.Get "q"}}">
+<select name="stage" aria-label="Stage"><option value="">All stages</option>
+<option value="active" {{if eq ($f.Get "stage") "active"}}selected{{end}}>Active</option>
+<option {{if eq ($f.Get "stage") "Shortlist"}}selected{{end}}>Shortlist</option>
+<option {{if eq ($f.Get "stage") "Contacted"}}selected{{end}}>Contacted</option>
+<option value="archived" {{if eq ($f.Get "stage") "archived"}}selected{{end}}>Passed & gone</option></select>
+<select name="fit" aria-label="Dates"><option value="">Any dates</option>
+<option value="full" {{if eq ($f.Get "fit") "full"}}selected{{end}}>Full stay</option>
+<option value="flex" {{if eq ($f.Get "fit") "flex"}}selected{{end}}>Up to 14 nights missing</option></select>
+<select name="sort" aria-label="Sort"><option value="">Newest</option>
+<option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option></select>
+<label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
+<label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
+<button>Apply</button><a href="/">Reset</a></form>
+<h2>Listings · {{len .Rows}} of {{.Total}}</h2>
 {{range .Rows}}
 <article>
 <div class="line"><h2><a href="{{.URL}}" rel="noreferrer">{{.Neighborhood}} ↗</a></h2>
@@ -48,7 +64,7 @@
 <p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em>{{$.Stay.Fit .Available}}</em></p>
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p>{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
-<form method="post" action="/listings/{{.ID}}">
+<form method="post" action="/listings/{{.ID}}?{{$.Filter.Encode}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
 {{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>
 <button name="action" value="Contacted">Contacted</button>
@@ -56,6 +72,6 @@
 <button name="action" value="Gone">Gone</button>{{end}}
 {{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
 </article>
-{{else}}<p>Save your first listing above to compare costs and dates.</p>{{end}}
+{{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </main>{{end}}
 </html>
