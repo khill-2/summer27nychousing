@@ -209,7 +209,7 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 
 func (s *server) guest(w http.ResponseWriter, r *http.Request, status int, message string) {
 	f := r.URL.Query()
-	v := view{Guest: true, Sample: true, Settings: s.settings, Filter: f, Error: message, Changed: f.Get("changed") == "1"}
+	v := view{Guest: true, Sample: true, Settings: demo.Settings(), Filter: f, Error: message, Changed: f.Get("changed") == "1"}
 	s.results(w, status, v, s.guestRows)
 }
 

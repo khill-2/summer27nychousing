@@ -84,7 +84,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	guest := func(cookie *http.Cookie) {
 		t.Helper()
 		page := request(cookie, "/?edit=1&lead=1", nil, 200).Body.String()
-		if !strings.Contains(page, "Sample listings") || !strings.Contains(page, "Greenpoint") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
+		if !strings.Contains(page, "Sample listings") || !strings.Contains(page, "West Village") || strings.Contains(page, "&lt;script&gt;") || strings.Contains(page, "Sign out") || strings.Contains(page, "example.org/3") {
 			t.Fatal("guest page must contain only sample data")
 		}
 	}
@@ -166,7 +166,7 @@ func TestIsolatedSample(t *testing.T) {
 	defer closeDB()
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "Greenpoint") || strings.Contains(w.Body.String(), `method="post"`) {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "West Village") || strings.Contains(w.Body.String(), `method="post"`) {
 		t.Fatal("invalid sample page", w.Code)
 	}
 	for _, path := range []string{"/login", "/password", "/settings", "/alerts", "/listings", "/listings/1", "/inbox", "/"} {

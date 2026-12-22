@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"summer27nychousing/internal/demo"
-	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/store"
 )
 
@@ -19,7 +18,7 @@ func Sample() (http.Handler, func() error, error) {
 		db.Close()
 		return nil, nil, err
 	}
-	handler, err := newServer(db, listing.Summer(), users, true, true)
+	handler, err := newServer(db, demo.Settings(), users, true, true)
 	if err != nil {
 		db.Close()
 		return nil, nil, err

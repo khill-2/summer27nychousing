@@ -50,14 +50,16 @@ func run() error {
 		return err
 	}
 	defer db.Close()
+	settings := listing.Summer()
 	if *sample {
+		settings = demo.Settings()
 		users, err = demo.Seed(db)
 		if err != nil {
 			return err
 		}
 		slog.Warn("Temporary demo active. Use Alex or Sam with password demo.")
 	}
-	handler, err := web.New(db, listing.Summer(), users, *secure)
+	handler, err := web.New(db, settings, users, *secure)
 	if err != nil {
 		return err
 	}
