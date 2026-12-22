@@ -38,9 +38,10 @@
 <main class="dashboard">
 {{if not .Sample}}<script defer src="/location.js"></script>{{end}}
 <div class="heading"><h1>{{if .Guest}}Sample listings{{else}}Listings{{end}} <sup>{{len .Rows}}</sup></h1>
-{{if .Sample}}<span class="settings">{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights · {{.Bedrooms}} beds · {{money .Budget}}/mo</span>{{else}}{{template "inbox" .}}
-<details class="settings"><summary>{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
+{{if .Sample}}<span class="settings">{{if gt (len .TravelOptions) 1}}May 21–22 → Aug 21–22 · 91–93 nights{{else}}{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights{{end}} · {{.Bedrooms}} beds · {{money .Budget}}/mo</span>{{else}}{{template "inbox" .}}
+<details class="settings"><summary>{{if gt (len .TravelOptions) 1}}May 21–22 → Aug 21–22 · 91–93 nights{{else}}{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights{{end}} · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
 <form method="post" class="grid" action="/settings">
+{{if gt (len .TravelOptions) 1}}<p class="wide">May 22 to August 21 covers the required nights. We also check Friday arrival and Sunday departure. Changing either date switches to a single stay.</p>{{end}}
 <label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
 <label>Departure<input name="end" type="date" required value="{{.Stay.End}}"></label>
 <label>Billing months<input name="months" type="number" min="1" max="24" value="{{.Months}}" required></label>
