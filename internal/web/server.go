@@ -66,6 +66,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
+	mux.HandleFunc("POST /settings", s.saveSettings)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /{$}", s.listings)
 	mux.HandleFunc("POST /listings", s.listings)
@@ -90,6 +91,12 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
+	settings, err := s.db.Settings(r.Context(), s.settings)
+	if err != nil {
+		failure(w, err)
+		return
+	}
+	v.Settings = settings
 	status := 200
 	if r.Method == "POST" {
 		err := s.change(r, v.User)

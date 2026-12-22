@@ -26,7 +26,14 @@
 <script defer src="/location.js"></script>
 <small>SUMMER 2027 · NEW YORK CITY</small>
 <h1>Apartment search</h1>
-<p>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget</p>
+<details class="settings"><summary>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget · Edit search</summary>
+<form method="post" class="grid" action="/settings">
+<label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
+<label>Departure<input name="end" type="date" required value="{{.Stay.End}}"></label>
+<label>Billing months<input name="months" type="number" min="1" max="24" value="{{.Months}}" required></label>
+<label>Bedrooms<input name="bedrooms" type="number" min="0" max="99" value="{{.Bedrooms}}" required></label>
+<label>Monthly budget ($)<input name="budget" required inputmode="decimal" value="{{slice .Budget.String 1}}"></label>
+<button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
 <details {{if or .Form (not .Total)}}open{{end}}><summary>Quick add</summary>
 <form class="grid" method="post" action="/listings">
