@@ -131,6 +131,21 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	if w.Code != 403 {
 		t.Fatal("cross-origin POST allowed")
 	}
+	second := login("alex")
+	request(nil, "/password", nil, 303)
+	request(alex, "/password", nil, 200)
+	password := url.Values{"current": {"wrong"}, "next": {"new password value"}, "confirm": {"new password value"}}
+	request(alex, "/password", password, 403)
+	password.Set("current", "test")
+	password.Set("confirm", "mismatch")
+	request(alex, "/password", password, 422)
+	password.Set("confirm", password.Get("next"))
+	request(alex, "/password", password, 303)
+	request(second, "/", nil, 303)
+	request(alex, "/", nil, 303)
+	request(nil, "/login", url.Values{"user": {"alex"}, "password": {"test"}}, 401)
+	alex = request(nil, "/login", url.Values{"user": {"alex"}, "password": {password.Get("next")}}, 303).Result().Cookies()[0]
+	request(alex, "/", nil, 200)
 	request(alex, "/logout", url.Values{}, 303)
 	request(alex, "/", nil, 303)
 	request(sam, "/", nil, 200)
@@ -147,7 +162,7 @@ func TestIsolatedSample(t *testing.T) {
 	if w.Code != 200 || !strings.Contains(w.Body.String(), "Greenpoint") || strings.Contains(w.Body.String(), `method="post"`) {
 		t.Fatal("invalid sample page", w.Code)
 	}
-	for _, path := range []string{"/login", "/settings", "/alerts", "/listings", "/listings/1", "/inbox", "/"} {
+	for _, path := range []string{"/login", "/password", "/settings", "/alerts", "/listings", "/listings/1", "/inbox", "/"} {
 		w = httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest("POST", path, nil))
 		if w.Code < 400 {
