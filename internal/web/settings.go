@@ -26,7 +26,7 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		prefix := strconv.Itoa(i)
 		point, err := pin(f, prefix)
 		if err != nil {
-			http.Error(w, "Pin both office addresses in Manhattan before saving.", 422)
+			http.Error(w, "Pin both office addresses in Manhattan before saving.", http.StatusUnprocessableEntity)
 			return
 		}
 		office := &settings.Offices[i]
@@ -34,7 +34,7 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		office.Address = f.Get(prefix + "address")
 		office.Name = f.Get(prefix + "name")
 		if office.Name == "" || len(office.Name) > 60 {
-			http.Error(w, "Give each office a short name.", 422)
+			http.Error(w, "Give each office a short name.", http.StatusUnprocessableEntity)
 			return
 		}
 	}

@@ -84,8 +84,15 @@
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 {{end}}</div>
 {{$f := .Filter}}
+{{$a := index .Offices 0}}{{$b := index .Offices 1}}
+<details class="rules" id="commutes">
+<summary>Manhattan · 25 min each · Weekdays by 9 AM</summary>
+<p>{{if .Sample}}Sample destinations{{else}}Shared destinations{{end}}</p>
+{{range $i,$o:=.Offices}}<p {{if .Manhattan}}data-office="{{.Name}}" data-letter="{{if $i}}B{{else}}A{{end}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}}>{{if $i}}B{{else}}A{{end}} · {{.Name}} · {{or .Address "Set an address in Edit"}}</p>{{end}}
+<p>Door-to-door estimates include walking, station access and scheduled subway service with up to one transfer. No buses or live delays. The timetable ends May 15, 2027. Recheck summer trips before booking.</p>
+</details>
 <div class="toolbar">
-<details class="filters" {{if or ($f.Get "q") ($f.Get "stage") ($f.Get "fit") ($f.Get "sort") ($f.Has "beds") ($f.Has "budget")}}open{{end}}>
+<details class="filters" {{if or ($f.Get "commute") ($f.Get "q") ($f.Get "stage") ($f.Get "fit") ($f.Get "sort") ($f.Has "beds") ($f.Has "budget")}}open{{end}}>
 <summary>Filters</summary><form action="/">
 <input name="q" aria-label="Search" placeholder="Neighborhood, source or note" value="{{$f.Get "q"}}">
 <select name="stage" aria-label="Stage"><option value="">All stages</option>
@@ -96,27 +103,32 @@
 <select name="fit" aria-label="Dates"><option value="">Any dates</option>
 <option value="full" {{if eq ($f.Get "fit") "full"}}selected{{end}}>Full stay</option>
 <option value="flex" {{if eq ($f.Get "fit") "flex"}}selected{{end}}>Up to 14 nights missing</option></select>
+<select name="commute" aria-label="Commute"><option value="">Both within 25 min</option>
+<option value="review" {{if eq ($f.Get "commute") "review"}}selected{{end}}>Review excluded</option></select>
 <select name="sort" aria-label="Sort"><option value="">Newest</option>
-<option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option></select>
+<option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option>
+<option value="commute" {{if eq ($f.Get "sort") "commute"}}selected{{end}}>Shortest max commute</option></select>
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
 <label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
 <button class="primary">Apply</button><a href="/">Reset</a></form></details>
 {{if .Rows}}{{template "compare" .}}{{end}}
-{{if .Rows}}<details class="map-panel"><summary>Map</summary>
+{{if and .Rows (ne ($f.Get "commute") "review")}}<details class="map-panel"><summary>Map</summary>
 <aside hidden>
-<div class="line"><strong>Neighborhoods</strong><button hidden id="streets" type="button">Street map</button></div>
+<div class="line"><strong>Manhattan · A {{$a.Name}} · B {{$b.Name}}</strong><button hidden id="streets" type="button">Street map</button></div>
 <div id="map"></div>
 <small id="legend"></small> · <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC Planning</a>
 </aside></details>{{end}}</div>
 <script defer src="/map.js"></script>
 <section class="results">
+{{if eq ($f.Get "commute") "review"}}<p>Excluded from matches · over 25 minutes, outside Manhattan or missing a route. <a href="/">Back to matches</a></p>{{end}}
 {{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>All-in / mo</span><span>Status</span></div>{{end}}
 {{range .Rows}}
-<article id="home-{{.ID}}" data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="{{.Monthly $.Months}}">
+<article id="home-{{.ID}}" {{if .Trips.Fits}}data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}} data-cost="{{.Monthly $.Months}}">
 {{$cost := .Monthly $.Months}}
 <details class="listing">
 <summary>
-<span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small></span>
+<span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small>
+<small>{{if .Trips.Pending}}Check location or route{{else}}{{$a.Name}} {{.Trips.First}} · {{$b.Name}} {{.Trips.Second}}{{end}}</small></span>
 <span class="dates">{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small></span>
 <span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small></span>
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
@@ -124,18 +136,21 @@
 <div class="expanded">
 {{if not $.Sample}}<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>{{end}}
 {{if .Address}}<p>{{.Address}}</p>{{end}}
+{{if not .Trips.Pending}}
+<p>{{$a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>
+{{$b.Name}} · {{.Trips.Second}} · {{.Trips.Second.Route}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
 <div class="select">{{if not $.Sample}}<a href="{{$.EditURL .ID}}">Edit &amp; history</a>{{end}}<label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
 {{if not $.Sample}}<form method="post" action="{{$.ListingURL .ID}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
-{{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>
-<button name="action" value="Contacted">Contacted</button>
+{{if eq .Status "active"}}{{if .Trips.Fits}}<button name="action" value="Shortlist">Shortlist</button>
+<button name="action" value="Contacted">Contacted</button>{{end}}
 <button name="action" value="Pass">Pass</button>
 <button name="action" value="Gone">Gone</button>{{end}}
 {{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>{{end}}
 </div></details></article>
-{{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
+{{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a> · <a href="/?commute=review">Review excluded</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </section></main>{{end}}
 </html>

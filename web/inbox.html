@@ -8,7 +8,7 @@
 <form method="post" enctype="multipart/form-data" action="/alerts">
 <label>Saved email (.eml, up to 2 MiB)<input type="file" name="message" accept=".eml,message/rfc822" required></label>
 <button>Extract listing links</button></form>
-<p>Only supported direct links are queued. The email is discarded.</p>
+<p>Only supported direct links are queued. The email is discarded. Pin a Manhattan address during review to check both commutes.</p>
 {{range .Leads}}
 <div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.URL}}</a>
 <span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>

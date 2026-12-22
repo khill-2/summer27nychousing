@@ -105,3 +105,7 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .settings .pin {display:grid;grid-template-columns:1fr 2fr auto;align-items:end;gap:8px}
 .pin [aria-live] {grid-column:1/-1}
 @media(max-width:680px){.settings .pin {grid-template-columns:1fr}}
+.rules {font:14px/1.5 var(--mono);margin:0 0 18px}
+.rules p {font:14px/1.5 Arial,sans-serif;max-width:70ch;margin:6px 0}
+.rules summary::after {content:" +"}
+.rules[open] summary::after {content:" −"}

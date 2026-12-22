@@ -151,6 +151,10 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		err := s.change(r, v.User, settings)
 		switch {
 		case err == nil:
+			if r.PostForm.Has("link") && r.URL.Query().Get("commute") == "review" {
+				http.Redirect(w, r, "/", http.StatusSeeOther)
+				return
+			}
 			http.Redirect(w, r, (&url.URL{Path: "/", RawQuery: r.URL.Query().Encode()}).String(), http.StatusSeeOther)
 			return
 		case errors.Is(err, store.ErrDuplicate):

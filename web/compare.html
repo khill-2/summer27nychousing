@@ -5,6 +5,8 @@
 <div class="scroll"><table>
 <thead><tr><th>Per apartment</th>{{range .Compare}}<th><a href="#home-{{.ID}}">{{.Neighborhood}}</a></th>{{end}}</tr></thead>
 <tbody>
+<tr><th>{{(index .Offices 0).Name}}</th>{{range .Compare}}<td>{{.Trips.First}}</td>{{end}}</tr>
+<tr><th>{{(index .Offices 1).Name}}</th>{{range .Compare}}<td>{{.Trips.Second}}</td>{{end}}</tr>
 <tr><th>Monthly total</th>{{range .Compare}}<td>{{.Monthly $.Months}}</td>{{end}}</tr>
 <tr><th>Each per month</th>{{range .Compare}}<td>{{.Each $.Months}}</td>{{end}}</tr>
 <tr><th>Entire stay</th>{{range .Compare}}<td>{{.Total $.Months}}</td>{{end}}</tr>
