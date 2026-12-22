@@ -5,16 +5,13 @@ import (
 	"errors"
 	"net"
 	"net/http"
+	"summer27nychousing/internal/store"
 	"sync"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-type session struct {
-	user    string
-	expires time.Time
-}
 type attempts struct {
 	count int
 	until time.Time
@@ -26,10 +23,10 @@ type auth struct {
 	users    map[string]string
 	secure   bool
 	mu       sync.Mutex
-	sessions map[string]session
+	db       *store.Store
 }
 
-func newAuth(users map[string]string, secure bool) (*auth, error) {
+func newAuth(db *store.Store, users map[string]string, secure bool) (*auth, error) {
 	if len(users) != 2 {
 		return nil, errors.New("configure two distinct users")
 	}
@@ -40,7 +37,7 @@ func newAuth(users map[string]string, secure bool) (*auth, error) {
 			return nil, errors.New("each user needs a name and bcrypt hash")
 		}
 	}
-	return &auth{fallback: fallback, attempts: make(map[string]attempts), users: users, secure: secure, sessions: make(map[string]session)}, nil
+	return &auth{fallback: fallback, attempts: make(map[string]attempts), users: users, secure: secure, db: db}, nil
 }
 
 func (a *auth) login(w http.ResponseWriter, r *http.Request) bool {
@@ -53,20 +50,15 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request) bool {
 	if len(password) > 72 || bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil || !ok {
 		return false
 	}
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	now := time.Now()
-	for k, v := range a.sessions {
-		if now.After(v.expires) {
-			delete(a.sessions, k)
-		}
-	}
+	var previous string
 	if old, err := r.Cookie("session"); err == nil {
-		delete(a.sessions, old.Value)
+		previous = old.Value
 	}
 	token := rand.Text()
-	expires := now.Add(12 * time.Hour)
-	a.sessions[token] = session{name, expires}
+	expires := time.Now().Add(12 * time.Hour)
+	if err := a.db.StartSession(r.Context(), previous, token, name, expires); err != nil {
+		return false
+	}
 	http.SetCookie(w, a.cookie(token, expires))
 	return true
 }
@@ -80,20 +72,19 @@ func (a *auth) user(r *http.Request) string {
 	if err != nil {
 		return ""
 	}
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	s := a.sessions[c.Value]
-	if time.Now().After(s.expires) {
+	user, err := a.db.SessionUser(r.Context(), c.Value)
+	if _, ok := a.users[user]; !ok || err != nil {
 		return ""
 	}
-	return s.user
+	return user
 }
 
 func (a *auth) logout(w http.ResponseWriter, r *http.Request) {
 	if c, err := r.Cookie("session"); err == nil {
-		a.mu.Lock()
-		delete(a.sessions, c.Value)
-		a.mu.Unlock()
+		if err := a.db.EndSession(r.Context(), c.Value); err != nil {
+			failure(w, err)
+			return
+		}
 	}
 	http.SetCookie(w, a.cookie("", time.Unix(1, 0)))
 	http.Redirect(w, r, "/login", http.StatusSeeOther)

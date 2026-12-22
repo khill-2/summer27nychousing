@@ -50,7 +50,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	if settings.Months < 1 || settings.Stay.Nights() == 0 {
 		return nil, errors.New("invalid search window")
 	}
-	a, err := newAuth(users, secure)
+	a, err := newAuth(db, users, secure)
 	if err != nil {
 		return nil, err
 	}
