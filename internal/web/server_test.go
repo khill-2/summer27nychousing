@@ -99,7 +99,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/listings", form, 303)
 	request(sam, "/listings/1", url.Values{"revision": {"0"}, "action": {"Pass"}}, 303)
 	page := request(alex, "/", nil, 200).Body.String()
-	for _, want := range []string{"$5400.00", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
+	for _, want := range []string{"$5,400", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -108,7 +108,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/settings", url.Values{"bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-21"}, "end": {"2027-08-21"}}, 303)
 	request(sam, "/inbox", url.Values{"links": {"https://example.org/3\nhttps://example.org/3"}}, 303)
 	page = request(alex, "/?home=1&home=2&q=Chelsea", nil, 200).Body.String()
-	for _, want := range []string{"$5600.00", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {
+	for _, want := range []string{"$5,600", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
 		}

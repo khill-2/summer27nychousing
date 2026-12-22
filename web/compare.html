@@ -1,6 +1,6 @@
 {{define "compare"}}
 <details class="compare" {{if .Compare}}open{{end}}>
-<summary>Cost comparison {{if .Compare}}· {{len .Compare}} selected{{end}}</summary>
+<summary>Compare {{if .Compare}}· {{len .Compare}} selected{{end}}</summary>
 {{if .Compare}}
 <div class="scroll"><table>
 <thead><tr><th>Per apartment</th>{{range .Compare}}<th><a href="#home-{{.ID}}">{{.Neighborhood}}</a></th>{{end}}</tr></thead>

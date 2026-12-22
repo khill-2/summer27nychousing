@@ -5,30 +5,26 @@
 <title>Summer 27 · NYC Housing</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
-<header><nav><strong><b>27</b> Summer in NYC</strong>
-{{if .User}}<form method="post" action="/logout">{{.User}} <button>Sign out</button></form>{{end}}</nav></header>
 {{if not .User}}
 <main class="login">
-<section class="art">
-<svg viewBox="0 0 400 300" aria-hidden="true">
-<circle cx="260" cy="124" r="91" fill="#ffaf61"/>
-<path fill="#469a90" d="M0 300V161h32v-19h38v55h34V88h10V70h17v18h10v135h28v-80h57v67h58v-56h36v30h42v-68h38v184"/>
-<path fill="#153955" d="M0 300v-94h45v-23h45v83h51v-79h29v-66h10V99h6l4-57 4 57h6v22h10v66h19v52h53v-39h68v61h50v39"/>
-<path stroke="#fff0c6" stroke-width="5" stroke-dasharray="7 8" d="M22 223h48m-48 16h48m230-21h40m-40 15h40M182 139v71m15-71v71"/>
-</svg></section>
-<section><small>NYC HOUSING TRACKER</small><h1>Welcome back</h1>
+{{template "skyline"}}
+<section><h1>NYC ’27</h1><p>Summer housing</p>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
 <form method="post" action="/login">
 <label>Username<input required autocomplete="username" name="user"></label>
 <label>Password<input required type="password" autocomplete="current-password" name="password"></label>
 <button class="primary">Sign in</button></form></section></main>
 {{else}}
+<header>
+<nav><a class="brand" href="/">NYC ’27</a><span>Summer housing</span>
+<form method="post" action="/logout">{{.User}} <button>Sign out</button></form></nav>
+{{template "skyline"}}
+</header>
 <main class="dashboard">
 <script defer src="/location.js"></script>
-<div class="heading"><div><small>SUMMER 2027 · NEW YORK CITY</small>
-<h1>Apartment search</h1></div>
+<div class="heading"><h1>Listings <sup>{{len .Rows}}</sup></h1>
 {{template "inbox" .}}
-<details class="settings"><summary>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget · Edit search</summary>
+<details class="settings"><summary>{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
 <form method="post" class="grid" action="/settings">
 <label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
 <label>Departure<input name="end" type="date" required value="{{.Stay.End}}"></label>
@@ -63,7 +59,9 @@
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 </div>
 {{$f := .Filter}}
-<form class="filters" action="/">
+<div class="toolbar">
+<details class="filters" {{if or ($f.Get "q") ($f.Get "stage") ($f.Get "fit") ($f.Get "sort") ($f.Has "beds") ($f.Has "budget")}}open{{end}}>
+<summary>Filters</summary><form action="/">
 <input name="q" aria-label="Search" placeholder="Neighborhood, source or note" value="{{$f.Get "q"}}">
 <select name="stage" aria-label="Stage"><option value="">All stages</option>
 <option value="active" {{if eq ($f.Get "stage") "active"}}selected{{end}}>Active</option>
@@ -77,24 +75,32 @@
 <option value="price" {{if eq ($f.Get "sort") "price"}}selected{{end}}>Lowest price</option></select>
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
 <label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
-<button class="primary">Apply</button><a href="/">Reset</a></form>
+<button class="primary">Apply</button><a href="/">Reset</a></form></details>
 {{if .Rows}}{{template "compare" .}}{{end}}
-<div class="results">
+{{if .Rows}}<details class="map-panel"><summary>Map</summary>
 <aside hidden>
 <div class="line"><strong>Neighborhoods</strong><button hidden id="streets" type="button">Street map</button></div>
 <div id="map"></div>
 <small id="legend"></small> · <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC Planning</a>
-</aside>
+</aside></details>{{end}}</div>
 <script defer src="/map.js"></script>
-<section><h2>Listings · {{len .Rows}} of {{.Total}}</h2>
+<section class="results">
+{{if .Rows}}<div class="columns"><span>Neighborhood</span><span>Availability</span><span>All-in / mo</span><span>Status</span></div>{{end}}
 {{range .Rows}}
 <article id="home-{{.ID}}" data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="{{.Monthly $.Months}}">
-<div class="line"><h2><a href="{{.URL}}" rel="noreferrer" target="_blank">{{.Neighborhood}}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16"><path d="M2 14L14 2M4 2H14V12" stroke="currentColor" stroke-width="2" fill="none"/></svg></a></h2>
-{{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} <span>/ mo all-in</span></strong></div>
-<p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em data-fit="{{$.Stay.Fit .Available}}">{{$.Stay.Fit .Available}}</em></p>
+{{$cost := .Monthly $.Months}}
+<details class="listing">
+<summary>
+<span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small></span>
+<span class="dates">{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small></span>
+<span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small></span>
+<span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
+</summary>
+<div class="expanded">
+<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
-<p class="meta">{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
+<p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
 <div class="select"><a href="{{$.EditURL .ID}}">Edit &amp; history</a><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
 <form method="post" action="{{$.ListingURL .ID}}">
@@ -104,7 +110,7 @@
 <button name="action" value="Pass">Pass</button>
 <button name="action" value="Gone">Gone</button>{{end}}
 {{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
-</article>
+</div></details></article>
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
-</section></div></main>{{end}}
+</section></main>{{end}}
 </html>

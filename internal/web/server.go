@@ -54,7 +54,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	if err != nil {
 		return nil, err
 	}
-	page, err := template.New("tracker.html").Funcs(template.FuncMap{"age": age}).ParseFS(assets.Files, "*.html")
+	page, err := template.New("tracker.html").Funcs(template.FuncMap{"age": age, "shortDate": shortDate, "money": money}).ParseFS(assets.Files, "*.html")
 	if err != nil {
 		return nil, err
 	}
