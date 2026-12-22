@@ -68,6 +68,24 @@ func TestSharedSearch(t *testing.T) {
 		}
 	}
 	request(alex, "/listings/1", url.Values{"revision": {"1"}, "action": {"Undo"}}, 303)
+	request(sam, "/settings", url.Values{"bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-21"}, "end": {"2027-08-21"}}, 303)
+	request(sam, "/inbox", url.Values{"links": {"https://example.org/3\nhttps://example.org/3"}}, 303)
+	page = request(alex, "/?home=1&home=2&q=Chelsea", nil, 200).Body.String()
+	for _, want := range []string{"$5600.00", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	form.Set("action", "Edit")
+	form.Set("revision", "2")
+	form.Set("rent", "4800")
+	request(sam, "/listings/1", form, 303)
+	page = request(alex, "/?edit=1", nil, 200).Body.String()
+	for _, want := range []string{"Price history", "$5100.00", "$5400.00"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
 	req := httptest.NewRequest("POST", "/logout", nil)
 	req.AddCookie(alex)
 	req.Header.Set("Origin", "https://elsewhere.example")
