@@ -23,4 +23,4 @@ Require Manhattan housing and check each office independently. Display both
 estimates and retain previously saved exclusions for review. Keep destinations
 private. The current walking and subway estimates need summer schedule verification.
 
-See the proposed [daily checks and optional agent integration](daily-checks.md).
+See the [daily checks and optional agent integration](daily-checks.md).

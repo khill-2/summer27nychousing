@@ -62,10 +62,9 @@ account. Do not reuse usernames when inviting a different person.
 
 - Filter by budget, bedrooms, coverage, stage or keyword. Use Compare on multiple
   cards for total, monthly and per-person costs. Edit & history tracks price changes.
-- Use Inbox for up to 50 direct links or one saved .eml (2 MiB max). Supported
-  URL patterns are listed in [the parser](internal/alerts/mail.go). The parser
-  ignores attachments and tracking redirects. Confirm each candidate manually.
-  Email delivery and mailbox monitoring are separate from this importer.
+- [Daily checks](docs/daily-checks.md) query Ohana directly and display
+  approximate leads on the dashboard. Set CRON_SECRET for production.
+  Inbox accepts direct links and offers an optional write-only agent action.
 - The overview uses approximate [NYC Planning NTA boundaries](https://data.cityofnewyork.us/d/9nt8-h7nd).
   Regenerate with Python 3 and Shapely 2 via `python scripts/districts.py`.
   Neighborhood names may be ambiguous. Use Find with NYC GeoSearch to send
