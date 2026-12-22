@@ -23,9 +23,9 @@ func amount(value string) (listing.Cents, error) {
 	return listing.Cents(n), err
 }
 
-func candidate(f url.Values) (listing.Candidate, error) {
-	var c listing.Candidate
-	u, err := url.Parse(strings.TrimSpace(f.Get("link")))
+func parseSource(link string) (listing.Source, error) {
+	var c listing.Source
+	u, err := url.Parse(strings.TrimSpace(link))
 	if err != nil || u.Hostname() == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
 		return c, invalidForm("Enter a valid HTTP or HTTPS listing link.")
 	}
@@ -47,6 +47,15 @@ func candidate(f url.Values) (listing.Candidate, error) {
 	if c.SiteListingID == "" {
 		return c, invalidForm("Use a specific listing link.")
 	}
+	return c, nil
+}
+func candidate(f url.Values) (listing.Candidate, error) {
+	var c listing.Candidate
+	source, err := parseSource(f.Get("link"))
+	if err != nil {
+		return c, err
+	}
+	c.Source = source
 	c.Neighborhood = strings.TrimSpace(f.Get("neighborhood"))
 	c.Address = strings.TrimSpace(f.Get("address"))
 	if c.Address != "" && f.Get("located") == c.Address {

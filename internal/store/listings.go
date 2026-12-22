@@ -40,6 +40,9 @@ func (s *Store) Add(ctx context.Context, c listing.Candidate, user string) error
 	if err != nil {
 		return err
 	}
+	if _, err = tx.ExecContext(ctx, "DELETE FROM candidates WHERE site=? AND source_id=?", c.Site, c.SiteListingID); err != nil {
+		return err
+	}
 	return tx.Commit()
 }
 

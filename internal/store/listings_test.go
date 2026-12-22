@@ -69,3 +69,28 @@ func TestPriceChanges(t *testing.T) {
 		t.Fatal(history, err)
 	}
 }
+
+func TestQueue(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	src := listing.Source{Site: "example.org", SiteListingID: "1", URL: "https://example.org/1"}
+	for _, want := range []int{1, 0} {
+		if err = db.Queue(ctx, []listing.Source{src, src}, "sam"); err != nil {
+			t.Fatal(err)
+		}
+		rows, err := db.Inbox(ctx)
+		if err != nil || len(rows) != want {
+			t.Fatal(rows, err)
+		}
+		if want == 1 {
+			c := listing.Candidate{Source: src, Available: listing.Summer().Stay, Price: listing.Price{Rent: 12345}}
+			if err = db.Add(ctx, c, "alex"); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}
