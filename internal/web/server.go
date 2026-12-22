@@ -80,7 +80,7 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 	}
 	s := server{sample: sample, auth: a, db: db, settings: settings, page: page}
 	mux := http.NewServeMux()
-	for _, file := range []string{"citi.png", "datadog.png", "style.css", "location.js", "map.js", "photos.js", "districts.json"} {
+	for _, file := range []string{"citi.png", "datadog.png", "style.css", "location.js", "inbox.js", "map.js", "photos.js", "districts.json"} {
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
 	s.guestRows = demo.Homes()
