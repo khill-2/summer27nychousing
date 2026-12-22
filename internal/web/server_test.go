@@ -1,9 +1,12 @@
 package web
 
 import (
+	"crypto/rand"
+	"database/sql"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 
@@ -18,6 +21,40 @@ func TestSharedSearch(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer db.Close()
+	sharedSearch(t, db)
+}
+
+func TestPostgresSearch(t *testing.T) {
+	raw := os.Getenv("TEST_POSTGRES")
+	if raw == "" {
+		t.Skip("set TEST_POSTGRES to a disposable Postgres URL")
+	}
+	admin, err := sql.Open("pgx", raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Close()
+	schema := "test_" + strings.ToLower(rand.Text())
+	if _, err = admin.Exec("CREATE SCHEMA " + schema); err != nil {
+		t.Fatal(err)
+	}
+	defer admin.Exec("DROP SCHEMA " + schema + " CASCADE")
+	uri, err := url.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := uri.Query()
+	query.Set("search_path", schema)
+	uri.RawQuery = query.Encode()
+	db, err := store.OpenPostgres(uri.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	sharedSearch(t, db)
+}
+
+func sharedSearch(t *testing.T, db *store.Store) {
 	hash, err := bcrypt.GenerateFromPassword([]byte("test"), bcrypt.MinCost)
 	if err != nil {
 		t.Fatal(err)
