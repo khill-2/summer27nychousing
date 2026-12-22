@@ -128,3 +128,4 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 #map a:hover text {text-decoration:underline}
 #legend {overflow-wrap:anywhere}
 @media(max-width:560px){.map-controls strong {display:none}.map-controls {gap:6px}}
+#map .places text {font:10px var(--mono);letter-spacing:1px;fill:#777;paint-order:stroke;stroke:#fafafa;stroke-width:3px}

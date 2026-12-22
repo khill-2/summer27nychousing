@@ -53,6 +53,7 @@ function draw(visible,selected) {
   if (homes.includes(selected)) for (const o of offices) {
     node(svg,"line",{x1:px(o),y1:py(o),x2:px(selected),y2:py(selected),stroke:"#555","stroke-dasharray":"4 5"});
   }
+  const labels = node(svg,"g",{"class":"places","pointer-events":"none"});
   const occupied = [];
   for (const p of visible) {
     const office = offices.includes(p);
@@ -76,6 +77,16 @@ function draw(visible,selected) {
     node(link,"rect",{x:-w/2,y:-14,width:w,height:28,stroke:"#111","stroke-width":selected===p?3:1});
     node(link,"text",{y:4,"text-anchor":"middle"}).textContent = labelOf(p).slice(0,16);
   }
+  for (const area of areas) {
+    const label = area.name.split("-")[0];
+    if (area.park || label.length > 18 || label==="United Nations") continue;
+    const x = px(area), y = py(area), w = label.length*7;
+    if (x<w/2 || x>width-w/2 || y<10 || y>height-10) continue;
+    if (occupied.some(([a,b,c])=>Math.abs(x-a)<(w+c)/2+6 && Math.abs(y-b)<26)) continue;
+    occupied.push([x,y,w]);
+    node(labels,"text",{x,y,"text-anchor":"middle"}).textContent = label.toUpperCase();
+  }
+
 }
 
 async function initMap() {
