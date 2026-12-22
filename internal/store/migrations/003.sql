@@ -1,0 +1,3 @@
+ALTER TABLE listings ADD COLUMN edited_by TEXT NOT NULL DEFAULT '';
+ALTER TABLE listings ADD COLUMN edited INTEGER;
+ALTER TABLE price_history ADD COLUMN actor TEXT;

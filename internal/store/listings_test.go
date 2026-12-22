@@ -41,3 +41,31 @@ func TestSharedDecisions(t *testing.T) {
 		t.Fatalf("%+v %v", rows, err)
 	}
 }
+
+func TestPriceChanges(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	c := listing.Candidate{Available: listing.Summer().Stay, Price: listing.Price{Rent: 12000}}
+	if err = db.Add(ctx, c, "alex"); err != nil {
+		t.Fatal(err)
+	}
+	c.Note = "Includes utilities"
+	if err = db.Update(ctx, 1, 0, c, "sam"); err != nil {
+		t.Fatal(err)
+	}
+	c.Rent = 11000
+	if err = db.Update(ctx, 1, 0, c, "sam"); err != ErrConflict {
+		t.Fatal(err)
+	}
+	if err = db.Update(ctx, 1, 1, c, "sam"); err != nil {
+		t.Fatal(err)
+	}
+	history, err := db.History(ctx, 1)
+	if err != nil || len(history) != 2 || history[0].Rent != 11000 || history[1].Actor != "alex" || history[0].Actor != "sam" {
+		t.Fatal(history, err)
+	}
+}
