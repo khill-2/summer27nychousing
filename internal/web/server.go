@@ -31,6 +31,8 @@ type view struct {
 	Account, Changed bool
 	Sample           bool
 	Leads            []store.Lead
+	Daily            report
+	Discoveries      []listing.Listing
 	Compare          []listing.Listing
 	listing.Settings
 	User, Error  string
@@ -98,6 +100,7 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 			}
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 		})
+		mux.HandleFunc("GET /api/cron/daily", s.daily)
 		mux.HandleFunc("POST /alerts", s.importMail)
 		mux.HandleFunc("POST /inbox", s.inbox)
 		mux.HandleFunc("POST /settings", s.saveSettings)
@@ -184,11 +187,25 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v.Filter = r.URL.Query()
+	if err := s.db.State(r.Context(), "daily", &v.Daily); err != nil {
+		failure(w, err)
+		return
+	}
+	v.dailyHomes()
 	if raw := v.Filter.Get("lead"); raw != "" {
 		v.Filter.Del("lead")
 		for _, lead := range v.Leads {
 			if strconv.FormatInt(lead.ID, 10) == raw {
 				v.Form = url.Values{"link": {lead.URL}}
+				for _, h := range v.Daily.Hits {
+					if h.Home.URL == lead.URL {
+						v.Form.Set("rent", h.Home.Rent.String()[1:])
+						v.Form.Set("beds", strconv.Itoa(h.Home.Beds))
+						v.Form.Set("neighborhood", h.Home.Neighborhood)
+						v.Form.Set("start", max(h.Home.Available.Start, v.Stay.Start))
+						v.Form.Set("end", min(h.Home.Available.End, v.Stay.End))
+					}
+				}
 				break
 			}
 		}
