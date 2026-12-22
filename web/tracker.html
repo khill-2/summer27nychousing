@@ -17,13 +17,13 @@
 {{else}}
 <header>
 <nav><a class="brand" href="/">NYC ’27</a><span>Summer housing</span>
-<form method="post" action="/logout">{{.User}} <button>Sign out</button></form></nav>
+{{if .Sample}}<span class="sample">Read-only demo</span>{{else}}<form method="post" action="/logout">{{.User}} <button>Sign out</button></form>{{end}}</nav>
 {{template "skyline"}}
 </header>
 <main class="dashboard">
-<script defer src="/location.js"></script>
+{{if not .Sample}}<script defer src="/location.js"></script>{{end}}
 <div class="heading"><h1>Listings <sup>{{len .Rows}}</sup></h1>
-{{template "inbox" .}}
+{{if .Sample}}<span class="settings">{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Bedrooms}} beds · {{money .Budget}}/mo</span>{{else}}{{template "inbox" .}}
 <details class="settings"><summary>{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
 <form method="post" class="grid" action="/settings">
 <label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
@@ -57,7 +57,7 @@
 {{if .Editing}}<a href="/">Cancel</a>{{end}}</form>
 {{if .Quotes}}<h3>Price history</h3>
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
-</div>
+{{end}}</div>
 {{$f := .Filter}}
 <div class="toolbar">
 <details class="filters" {{if or ($f.Get "q") ($f.Get "stage") ($f.Get "fit") ($f.Get "sort") ($f.Has "beds") ($f.Has "budget")}}open{{end}}>
@@ -97,19 +97,19 @@
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
 </summary>
 <div class="expanded">
-<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>
+{{if not $.Sample}}<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>{{end}}
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
-<div class="select"><a href="{{$.EditURL .ID}}">Edit &amp; history</a><label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
+<div class="select">{{if not $.Sample}}<a href="{{$.EditURL .ID}}">Edit &amp; history</a>{{end}}<label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
 <button form="comparison">View comparison</button></div>
-<form method="post" action="{{$.ListingURL .ID}}">
+{{if not $.Sample}}<form method="post" action="{{$.ListingURL .ID}}">
 <input type="hidden" name="revision" value="{{.Revision}}">
 {{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>
 <button name="action" value="Contacted">Contacted</button>
 <button name="action" value="Pass">Pass</button>
 <button name="action" value="Gone">Gone</button>{{end}}
-{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
+{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>{{end}}
 </div></details></article>
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </section></main>{{end}}

@@ -135,3 +135,23 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(alex, "/", nil, 303)
 	request(sam, "/", nil, 200)
 }
+
+func TestIsolatedSample(t *testing.T) {
+	h, closeDB, err := Sample()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeDB()
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/", nil))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "Greenpoint") || strings.Contains(w.Body.String(), `method="post"`) {
+		t.Fatal("invalid sample page", w.Code)
+	}
+	for _, path := range []string{"/login", "/settings", "/alerts", "/listings", "/listings/1", "/inbox", "/"} {
+		w = httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("POST", path, nil))
+		if w.Code < 400 {
+			t.Errorf("sample accepts POST to %s", path)
+		}
+	}
+}

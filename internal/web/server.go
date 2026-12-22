@@ -18,12 +18,14 @@ import (
 )
 
 type server struct {
+	sample bool
 	*auth
 	db       *store.Store
 	settings listing.Settings
 	page     *template.Template
 }
 type view struct {
+	Sample  bool
 	Leads   []store.Lead
 	Compare []listing.Listing
 	listing.Settings
@@ -47,6 +49,9 @@ func age(added time.Time) string {
 }
 
 func New(db *store.Store, settings listing.Settings, users map[string]string, secure bool) (http.Handler, error) {
+	return newServer(db, settings, users, secure, false)
+}
+func newServer(db *store.Store, settings listing.Settings, users map[string]string, secure, sample bool) (http.Handler, error) {
 	if settings.Months < 1 || settings.Stay.Nights() == 0 {
 		return nil, errors.New("invalid search window")
 	}
@@ -58,31 +63,34 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	if err != nil {
 		return nil, err
 	}
-	s := server{a, db, settings, page}
+	s := server{sample: sample, auth: a, db: db, settings: settings, page: page}
 	mux := http.NewServeMux()
 	for _, file := range []string{"style.css", "location.js", "map.js", "districts.json"} {
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
-	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
-	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
-		if !a.allowLogin(r, time.Now()) {
-			w.Header().Set("Retry-After", "60")
-			s.render(w, http.StatusTooManyRequests, view{Error: "Too many sign-in attempts. Try again in a minute."})
-			return
-		}
-		if !a.login(w, r) {
-			s.render(w, 401, view{Error: "Incorrect username or password."})
-			return
-		}
-		http.Redirect(w, r, "/", http.StatusSeeOther)
-	})
-	mux.HandleFunc("POST /alerts", s.importMail)
-	mux.HandleFunc("POST /inbox", s.inbox)
-	mux.HandleFunc("POST /settings", s.saveSettings)
-	mux.HandleFunc("POST /logout", a.logout)
+	if !sample {
+		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
+		mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
+			if !a.allowLogin(r, time.Now()) {
+				w.Header().Set("Retry-After", "60")
+				s.render(w, http.StatusTooManyRequests, view{Error: "Too many sign-in attempts. Try again in a minute."})
+				return
+			}
+			if !a.login(w, r) {
+				s.render(w, 401, view{Error: "Incorrect username or password."})
+				return
+			}
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+		})
+		mux.HandleFunc("POST /alerts", s.importMail)
+		mux.HandleFunc("POST /inbox", s.inbox)
+		mux.HandleFunc("POST /settings", s.saveSettings)
+		mux.HandleFunc("POST /logout", a.logout)
+
+		mux.HandleFunc("POST /listings", s.listings)
+		mux.HandleFunc("POST /listings/{id}", s.listings)
+	}
 	mux.HandleFunc("GET /{$}", s.listings)
-	mux.HandleFunc("POST /listings", s.listings)
-	mux.HandleFunc("POST /listings/{id}", s.listings)
 	protected := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
@@ -104,6 +112,10 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 
 func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	v := view{User: s.user(r), Settings: s.settings}
+	if s.sample {
+		v.User = "Sample"
+		v.Sample = true
+	}
 	if v.User == "" {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
