@@ -1,0 +1,82 @@
+package web
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+
+	"golang.org/x/crypto/bcrypt"
+	"summer27nychousing/internal/listing"
+	"summer27nychousing/internal/store"
+)
+
+func TestSharedSearch(t *testing.T) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	hash, err := bcrypt.GenerateFromPassword([]byte("test"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := New(db, listing.Summer(), map[string]string{"alex": string(hash), "sam": string(hash)}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := func(cookie *http.Cookie, path string, f url.Values, want int) *httptest.ResponseRecorder {
+		t.Helper()
+		method := "GET"
+		if f != nil {
+			method = "POST"
+		}
+		req := httptest.NewRequest(method, path, strings.NewReader(f.Encode()))
+		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != want {
+			t.Fatalf("%s got %d want %d: %s", path, w.Code, want, w.Body.String())
+		}
+		return w
+	}
+	request(nil, "/", nil, 303)
+	request(nil, "/login", nil, 200)
+	request(nil, "/login", url.Values{"user": {"alex"}, "password": {"wrong"}}, 401)
+	login := func(name string) *http.Cookie {
+		return request(nil, "/login", url.Values{"user": {name}, "password": {"test"}}, 303).Result().Cookies()[0]
+	}
+	alex, sam := login("alex"), login("sam")
+	request(alex, "/", nil, 200)
+	form := url.Values{"link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-21"}, "note": {"<script>"}}
+	request(alex, "/listings", form, 422)
+	form.Set("rent", "5100")
+	request(alex, "/listings", form, 303)
+	form.Set("link", "https://www.example.org/1/?utm_source=search")
+	request(sam, "/listings", form, 409)
+	form.Set("link", "https://example.org/2")
+	request(sam, "/listings", form, 303)
+	request(sam, "/listings/1", url.Values{"revision": {"0"}, "action": {"Pass"}}, 303)
+	page := request(alex, "/", nil, 200).Body.String()
+	for _, want := range []string{"$5400.00", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+	request(alex, "/listings/1", url.Values{"revision": {"1"}, "action": {"Undo"}}, 303)
+	req := httptest.NewRequest("POST", "/logout", nil)
+	req.AddCookie(alex)
+	req.Header.Set("Origin", "https://elsewhere.example")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, req)
+	if w.Code != 403 {
+		t.Fatal("cross-origin POST allowed")
+	}
+	request(alex, "/logout", url.Values{}, 303)
+	request(alex, "/", nil, 303)
+	request(sam, "/", nil, 200)
+}
