@@ -75,7 +75,9 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
 	s.guestRows = demo.Homes()
+	mux.HandleFunc("GET /examples/{id}", s.photos)
 	if !sample {
+		mux.HandleFunc("GET /photos/{id}", s.photos)
 		mux.HandleFunc("GET /password", s.password)
 		mux.HandleFunc("POST /password", s.password)
 		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
@@ -114,7 +116,7 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc https://tile.openstreetmap.org; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc https://tile.openstreetmap.org; img-src 'self' "+imageHosts+" data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		limit := int64(32 << 10)
 		if r.URL.Path == "/alerts" {
