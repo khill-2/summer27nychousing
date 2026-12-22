@@ -57,7 +57,8 @@ function draw(visible,selected) {
   const occupied = [];
   for (const p of visible) {
     const office = offices.includes(p);
-    const w = Math.min(146,Math.max(72,labelOf(p).length*8+24));
+    const logo = p.card.querySelector(".brand-icon");
+    const w = Math.min(146,Math.max(72,labelOf(p).length*8+(logo?44:24)));
     const left = Math.max(w/2+2,Math.min(width-w/2-2,px(p)));
     let top = py(p)-20;
     for (let i=0;i<24;i++) {
@@ -75,7 +76,8 @@ function draw(visible,selected) {
     link.onclick = event => {event.preventDefault();selectHome(p)};
     node(link,"title",{}).textContent = nameOf(p);
     node(link,"rect",{x:-w/2,y:-14,width:w,height:28,stroke:"#111","stroke-width":selected===p?3:1});
-    node(link,"text",{y:4,"text-anchor":"middle"}).textContent = labelOf(p).slice(0,16);
+    if (logo) node(link,"image",{href:logo.src,x:-w/2+6,y:-10,width:20,height:20});
+    node(link,"text",{x:logo?11:0,y:4,"text-anchor":"middle"}).textContent = labelOf(p).slice(0,16);
   }
   for (const area of areas) {
     const label = area.name.split("-")[0];
@@ -162,6 +164,8 @@ function streetToggle(pins) {
         positions.set(key,n+1);
         const marker=document.createElement("button");
         marker.textContent=p.card.dataset.office || p.card.dataset.cost;
+        const logo=p.card.querySelector(".brand-icon");
+        if (logo) marker.prepend(logo.cloneNode());
         marker.title=marker.textContent+" · "+(p.card.dataset.name || "Office");
         marker.onclick=()=>selectHome(p);
         new maplibregl.Marker({element:marker,offset:[0,-36*n]}).setLngLat([p.lng,p.lat]).addTo(map);

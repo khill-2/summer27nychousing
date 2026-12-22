@@ -34,7 +34,7 @@ func TestCommuteReview(t *testing.T) {
 	s := demo.Settings()
 	rows := make([]listing.Listing, 4)
 	rows[0].Lat, rows[0].Lng = 40.7402, -73.9988
-	rows[1].Lat, rows[1].Lng = 40.723, -73.98 // only the second commute fits
+	rows[1].Lat, rows[1].Lng = 40.7203, -73.9955 // only the second commute fits
 	rows[2].Lat, rows[2].Lng = 40.69, -73.99  // outside Manhattan
 	if got := search(rows, nil, s); len(got) != 1 || !got[0].Trips.Fits() {
 		t.Fatal(got)

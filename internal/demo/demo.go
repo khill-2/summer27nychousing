@@ -13,8 +13,8 @@ import (
 func Settings() listing.Settings {
 	s := listing.Summer()
 	s.Offices = [2]commute.Office{
-		{Name: "Office A", Address: "Penn Station", Point: commute.Point{Lat: 40.7506, Lng: -73.9935}},
-		{Name: "Office B", Address: "Union Square", Point: commute.Point{Lat: 40.735, Lng: -73.9905}},
+		{Name: "Datadog", Address: "Midtown (approx.)", Point: commute.Point{Lat: 40.756, Lng: -73.990}},
+		{Name: "Citi", Address: "Tribeca (approx.)", Point: commute.Point{Lat: 40.721, Lng: -74.011}},
 	}
 	return s
 }

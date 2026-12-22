@@ -89,7 +89,7 @@
 <details class="rules" id="commutes">
 <summary>Manhattan · 25 min each · Weekdays by 9 AM</summary>
 <p>{{if .Sample}}Sample destinations{{else}}Shared destinations{{end}}</p>
-{{range $i,$o:=.Offices}}<p {{if .Manhattan}}data-office="{{.Name}}" data-address="{{.Address}}" data-letter="{{if $i}}B{{else}}A{{end}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}}>{{if $i}}B{{else}}A{{end}} · {{.Name}} · {{or .Address "Set an address in Edit"}}</p>{{end}}
+{{range $i,$o:=.Offices}}<p {{if .Manhattan}}data-office="{{.Name}}" data-address="{{.Address}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}"{{end}}>{{template "brand" .Name}} · {{or .Address "Set an address in Edit"}}</p>{{end}}
 <p>Door-to-door estimates include walking, station access and scheduled subway service with up to one transfer. No buses or live delays. The timetable ends May 15, 2027. Recheck summer trips before booking.</p>
 </details>
 <div class="toolbar">
@@ -117,7 +117,7 @@
 <aside class="map-panel" hidden aria-label="Commute map">
 <div class="map-controls">
 <strong>Manhattan</strong>
-{{range .Offices}}{{if .Manhattan}}<button type="button" class="office-choice">{{.Name}} HQ</button>{{end}}{{end}}
+{{range .Offices}}{{if .Manhattan}}<button type="button" class="office-choice">{{template "brand" .Name}}</button>{{end}}{{end}}
 <button hidden id="streets" type="button">Street map</button>
 </div>
 <div id="map"></div>
@@ -137,7 +137,7 @@
 <details class="listing">
 <summary>
 <span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small>
-<small>{{if .Trips.Pending}}Check location or route{{else}}{{$a.Name}} {{.Trips.First}} · {{$b.Name}} {{.Trips.Second}}{{end}}</small></span>
+<small>{{if .Trips.Pending}}Check location or route{{else}}{{template "brand" $a.Name}} {{.Trips.First}} · {{template "brand" $b.Name}} {{.Trips.Second}}{{end}}</small></span>
 <span class="dates">{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small></span>
 <span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small></span>
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
@@ -146,8 +146,8 @@
 {{if not $.Sample}}<a href="{{.URL}}" rel="noreferrer" target="_blank">Open listing ↗</a>{{end}}
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if not .Trips.Pending}}
-<p>{{$a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>
-{{$b.Name}} · {{.Trips.Second}} · {{.Trips.Second.Route}}</p>{{end}}
+<p>{{template "brand" $a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>
+{{template "brand" $b.Name}} · {{.Trips.Second}} · {{.Trips.Second.Route}}</p>{{end}}
 {{if .Note}}<p>{{.Note}}</p>{{end}}
 <p class="meta">Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
 <div class="select">{{if not $.Sample}}<a href="{{$.EditURL .ID}}">Edit &amp; history</a>{{end}}<label><input type="checkbox" form="comparison" name="home" value="{{.ID}}" {{$id:=.ID}}{{range $.Compare}}{{if eq .ID $id}}checked{{end}}{{end}}> Compare</label>
@@ -163,3 +163,4 @@
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a> · <a href="/?commute=review">Review excluded</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </section></main>{{end}}
 </html>
+{{define "brand"}}{{if eq . "Datadog"}}<img class="brand-icon" src="/datadog.png" alt="">{{else if eq . "Citi"}}<img class="brand-icon" src="/citi.png" alt="">{{end}}{{.}}{{end}}

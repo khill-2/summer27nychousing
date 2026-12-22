@@ -70,7 +70,8 @@ article:target,.listing[open],.listing summary:hover {background:#f6f6f6;color:#
 .select:not(:has(:checked)) button {display:none}
 .expanded form {display:flex;flex-wrap:wrap;gap:6px}
 aside {max-width:560px;margin:auto}
-#map,#street-view {background:#ccc;margin:8px 0;filter:grayscale(1)}
+#map,#street-view {background:#ccc;margin:8px 0}
+#street-view canvas {filter:grayscale(1)}
 #street-view {height:440px}
 #map svg {display:block;width:100%}
 #map a:hover rect,#map a:focus rect {fill:#555}
@@ -129,3 +130,7 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 #legend {overflow-wrap:anywhere}
 @media(max-width:560px){.map-controls strong {display:none}.map-controls {gap:6px}}
 #map .places text {font:10px var(--mono);letter-spacing:1px;fill:#777;paint-order:stroke;stroke:#fafafa;stroke-width:3px}
+.brand-icon {width:19px;height:19px;vertical-align:middle;margin-right:5px}
+.listing small .brand-icon {width:16px;height:16px;margin-right:3px}
+.office-choice {white-space:nowrap}
+@media(max-width:410px){.map-controls button {font-size:12px;padding:5px}.office-choice .brand-icon {margin-right:3px}}
