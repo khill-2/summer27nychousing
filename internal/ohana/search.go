@@ -82,7 +82,7 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 	err = json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&envelope)
 	p := envelope.Result.StructuredContent
 	if res.StatusCode != 200 || err != nil || envelope.Result.IsError || p.Results == nil {
-		return page{}, errors.New("Ohana search unavailable")
+		return page{}, errors.New("search unavailable from Ohana")
 	}
 	return p, nil
 }
