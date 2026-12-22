@@ -55,8 +55,9 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	}
 	s := server{a, db, settings, page}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /location.js", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, "location.js") })
-	mux.HandleFunc("GET /style.css", func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, "style.css") })
+	for _, file := range []string{"style.css", "location.js", "map.js", "districts.json"} {
+		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
+	}
 	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
 	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
 		if !a.login(w, r) {

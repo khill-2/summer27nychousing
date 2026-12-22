@@ -64,9 +64,16 @@
 <label><input type="checkbox" name="budget" {{if $f.Has "budget"}}checked{{end}}> Within budget</label>
 <label><input type="checkbox" name="beds" {{if $f.Has "beds"}}checked{{end}}> {{.Bedrooms}}+ beds</label>
 <button>Apply</button><a href="/">Reset</a></form>
-<h2>Listings · {{len .Rows}} of {{.Total}}</h2>
+<div class="results">
+<aside hidden>
+<div class="line"><strong>Neighborhoods</strong><button hidden id="streets" type="button">Street map</button></div>
+<div id="map"></div>
+<small id="legend"></small> · <a href="https://data.cityofnewyork.us/d/9nt8-h7nd">NYC Planning</a>
+</aside>
+<script defer src="/map.js"></script>
+<section><h2>Listings · {{len .Rows}} of {{.Total}}</h2>
 {{range .Rows}}
-<article>
+<article id="home-{{.ID}}" data-name="{{.Neighborhood}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="{{.Monthly $.Months}}">
 <div class="line"><h2><a href="{{.URL}}" rel="noreferrer">{{.Neighborhood}} ↗</a></h2>
 {{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} / mo all-in</strong></div>
 <p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em>{{$.Stay.Fit .Available}}</em></p>
@@ -82,5 +89,5 @@
 {{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
 </article>
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
-</main>{{end}}
+</section></div></main>{{end}}
 </html>
