@@ -3,13 +3,17 @@ package listing
 import "testing"
 
 func TestFit(t *testing.T) {
+	if Summer().Stay.Nights() != 93 {
+		t.Fatal("expected 93 nights")
+	}
+
 	for _, tc := range []struct{ start, end, want string }{
 		{"2027-05-01", "2027-09-01", "Full fit"},
-		{"2027-05-22", "2027-08-21", "1 night uncovered"},
-		{"2027-05-28", "2027-08-17", "11 nights uncovered"},
-		{"2027-06-04", "2027-08-21", "14 nights uncovered"},
-		{"2027-06-05", "2027-08-21", "No fit"},
-		{"2027-08-21", "2027-09-01", "No fit"},
+		{"2027-05-23", "2027-08-23", "1 night uncovered"},
+		{"2027-05-27", "2027-08-17", "11 nights uncovered"},
+		{"2027-06-05", "2027-08-23", "14 nights uncovered"},
+		{"2027-06-06", "2027-08-23", "No fit"},
+		{"2027-08-23", "2027-09-01", "No fit"},
 	} {
 		if got := Summer().Stay.Fit(Window{tc.start, tc.end}); got != tc.want {
 			t.Errorf("%v got %s", tc, got)

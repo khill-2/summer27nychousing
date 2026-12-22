@@ -18,12 +18,12 @@ func TestDailySearch(t *testing.T) {
 	client := &http.Client{Transport: transport(func(r *http.Request) (*http.Response, error) {
 		n++
 		b, _ := io.ReadAll(r.Body)
-		if strings.Contains(string(b), "Penn") || !strings.Contains(string(b), "2027-05-21") {
+		if strings.Contains(string(b), "Penn") || !strings.Contains(string(b), "2027-05-22") {
 			t.Fatal(string(b))
 		}
 		data := `{"result":{"structuredContent":{"results":[]}}}`
 		if n == 1 {
-			data = `{"result":{"structuredContent":{"nextCursor":"more","results":[{"url":"https://liveohana.ai/listing/abc?utm_medium=test","placeType":"entire_home","bedrooms":2,"monthlyPrice":{"amount":4900,"currency":"USD"},"approximateLocation":{"latitude":40.7402,"longitude":-73.9988},"availability":{"availableFrom":"2027-05-21"}},{}]}}}`
+			data = `{"result":{"structuredContent":{"nextCursor":"more","results":[{"url":"https://liveohana.ai/listing/abc?utm_medium=test","placeType":"entire_home","bedrooms":2,"monthlyPrice":{"amount":4900,"currency":"USD"},"approximateLocation":{"latitude":40.7402,"longitude":-73.9988},"availability":{"availableFrom":"2027-05-22"}},{}]}}}`
 		}
 		if n == 3 {
 			data = `{"error":{}}`

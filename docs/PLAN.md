@@ -4,7 +4,7 @@ Reconstructed from the pasted Milestone 1 brief. The original PLAN.md was unavai
 
 1. Set up the Go module, Make targets and push CI. Use small linear commits.
 2. Model listings, candidates, sources and statuses. Use integer cents and New York civil dates.
-   Default to May 21 through August 21, 2027, two bedrooms and $5,400/month combined.
+   Default to May 22 through August 23, 2027, two bedrooms and $5,400/month combined.
    Test full coverage, up to 14 uncovered nights, larger gaps and all-in cost.
 3. Use embedded numbered migrations and pure Go SQLite. Track listings, unique source IDs,
    prices and attributed actions. Pending the full schema, reserve tables for candidates and settings.

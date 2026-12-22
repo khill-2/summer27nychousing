@@ -48,8 +48,8 @@ account. Do not reuse usernames when inviting a different person.
 
 ## Comparing listings
 
-- Edit search updates both users’ preferences. Defaults live in `internal/listing.Summer`. May 21 to August 21, 2027 is a
-  three-month stay with exclusive checkout. Dates are New York calendar dates.
+- Edit search updates both users’ preferences. Defaults live in `internal/listing.Summer`. May 22 to August 23, 2027 is a
+  93-night stay estimated at three billing months with exclusive checkout. Dates are New York calendar dates.
 - Rent and utilities are monthly. Fees and cleaning are one-time costs divided
   across the three months. The combined budget is $5,400 per month.
   This estimate excludes replacement lodging for uncovered nights.

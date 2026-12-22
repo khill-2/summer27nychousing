@@ -38,8 +38,8 @@
 <main class="dashboard">
 {{if not .Sample}}<script defer src="/location.js"></script>{{end}}
 <div class="heading"><h1>{{if .Guest}}Sample listings{{else}}Listings{{end}} <sup>{{len .Rows}}</sup></h1>
-{{if .Sample}}<span class="settings">{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Bedrooms}} beds · {{money .Budget}}/mo</span>{{else}}{{template "inbox" .}}
-<details class="settings"><summary>{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
+{{if .Sample}}<span class="settings">{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights · {{.Bedrooms}} beds · {{money .Budget}}/mo</span>{{else}}{{template "inbox" .}}
+<details class="settings"><summary>{{shortDate .Stay.Start}} – {{shortDate .Stay.End}} · {{.Stay.Nights}} nights · {{.Bedrooms}} beds · {{money .Budget}}/mo <u>Edit</u></summary>
 <form method="post" class="grid" action="/settings">
 <label>Arrival<input name="start" type="date" required value="{{.Stay.Start}}"></label>
 <label>Departure<input name="end" type="date" required value="{{.Stay.End}}"></label>

@@ -98,7 +98,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	}
 	alex, sam := login("alex"), login("sam")
 	request(alex, "/", nil, 200)
-	form := url.Values{"address": {"Test"}, "located": {"Test"}, "lat": {"40.7402"}, "lng": {"-73.9988"}, "link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-21"}, "note": {"<script>"}}
+	form := url.Values{"address": {"Test"}, "located": {"Test"}, "lat": {"40.7402"}, "lng": {"-73.9988"}, "link": {"https://example.org/1"}, "beds": {"2"}, "neighborhood": {"Chelsea"}, "rent": {"5100.001"}, "utilities": {"100"}, "cleaning": {"200"}, "fees": {"400"}, "start": {"2027-06-01"}, "end": {"2027-08-23"}, "note": {"<script>"}}
 	request(alex, "/listings", form, 422)
 	form.Set("rent", "5100")
 	for _, pair := range [][2]string{{"", ""}, {"40.69", "-73.99"}, {"40.723", "-73.98"}} {
@@ -115,13 +115,13 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/listings", form, 303)
 	request(sam, "/listings/1", url.Values{"revision": {"0"}, "action": {"Pass"}}, 303)
 	page := request(alex, "/", nil, 200).Body.String()
-	for _, want := range []string{`href="https://example.org/1"`, "$5,400", "11 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
+	for _, want := range []string{`href="https://example.org/1"`, "$5,400", "10 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
 		}
 	}
 	request(alex, "/listings/1", url.Values{"revision": {"1"}, "action": {"Undo"}}, 303)
-	request(sam, "/settings", url.Values{"0name": {"Private HQ"}, "0address": {"A"}, "0located": {"A"}, "0lat": {"40.7506"}, "0lng": {"-73.9935"}, "1name": {"B"}, "1address": {"B"}, "1located": {"B"}, "1lat": {"40.735"}, "1lng": {"-73.9905"}, "bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-21"}, "end": {"2027-08-21"}}, 303)
+	request(sam, "/settings", url.Values{"0name": {"Private HQ"}, "0address": {"A"}, "0located": {"A"}, "0lat": {"40.7506"}, "0lng": {"-73.9935"}, "1name": {"B"}, "1address": {"B"}, "1located": {"B"}, "1lat": {"40.735"}, "1lng": {"-73.9905"}, "bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-22"}, "end": {"2027-08-23"}}, 303)
 	request(sam, "/inbox", url.Values{"links": {"https://example.org/3\nhttps://example.org/3"}}, 303)
 	page = request(alex, "/?home=1&home=2&q=Chelsea", nil, 200).Body.String()
 	for _, want := range []string{"$5,600", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {

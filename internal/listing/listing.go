@@ -43,7 +43,7 @@ type Settings struct {
 }
 
 func Summer() Settings {
-	return Settings{Stay: Window{"2027-05-21", "2027-08-21"}, Months: 3, Bedrooms: 2, Budget: 540000}
+	return Settings{Stay: Window{"2027-05-22", "2027-08-23"}, Months: 3, Bedrooms: 2, Budget: 540000}
 }
 
 type Cents int64
