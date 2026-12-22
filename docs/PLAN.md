@@ -22,3 +22,5 @@ Both people need a weekday 9 AM arrival within 25 minutes door to door.
 Require Manhattan housing and check each office independently. Display both
 estimates and retain previously saved exclusions for review. Keep destinations
 private. The current walking and subway estimates need summer schedule verification.
+
+See the proposed [daily checks and optional agent integration](daily-checks.md).
