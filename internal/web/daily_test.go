@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"summer27nychousing/internal/demo"
+	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
-	"summer27nychousing/internal/ohana"
 	"summer27nychousing/internal/store"
 )
 
@@ -35,7 +35,7 @@ func TestDailyDashboard(t *testing.T) {
 	if err = db.Queue(t.Context(), []listing.Source{src}, "Ohana"); err != nil {
 		t.Fatal(err)
 	}
-	d := report{Success: "yesterday", Failed: true, Hits: []ohana.Hit{{Home: c, Title: "Test lead"}}}
+	d := report{Success: "yesterday", Failed: true, Hits: []discovery.Hit{{Home: c, Title: "Test lead"}}}
 	if err = db.SaveState(t.Context(), "daily", d); err != nil {
 		t.Fatal(err)
 	}

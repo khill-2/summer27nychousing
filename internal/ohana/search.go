@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"strings"
 	"summer27nychousing/internal/alerts"
+	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
 )
 
@@ -27,22 +28,10 @@ type Home struct {
 	Availability struct{ AvailableFrom, AvailableUntil string }
 }
 
-type Hit struct {
-	PhotoURLs []string
-	Title     string
-	Home      listing.Candidate
-}
-
-// The Midtown edge follows the street grid roughly along 59th Street.
-// The separate commute screen rejects points outside Manhattan.
-func inCorridor(lat, lng float64) bool {
-	return lat >= 40.699 && lat <= 40.7645-0.42*(lng+73.973)
-}
-
-func (h Home) match(s listing.Settings) (Hit, bool) {
+func (h Home) match(s listing.Settings) (discovery.Hit, bool) {
 	link := alerts.Direct(h.URL)
 	if !strings.HasPrefix(link, "https://liveohana.ai/listing/") || h.PlaceType != "entire_home" || h.Bedrooms < float64(s.Bedrooms) || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > float64(s.Budget)/100 {
-		return Hit{}, false
+		return discovery.Hit{}, false
 	}
 	c := listing.Candidate{
 		Source:       listing.Source{URL: link, Site: "liveohana.ai", SiteListingID: strings.TrimPrefix(link, "https://liveohana.ai")},
@@ -54,10 +43,7 @@ func (h Home) match(s listing.Settings) (Hit, bool) {
 	if c.Available.End == "" {
 		c.Available.End = s.Stay.End
 	}
-	if !inCorridor(c.Lat, c.Lng) || c.Available.Nights() == 0 || s.Stay.Fit(c.Available) == "No fit" {
-		return Hit{}, false
-	}
-	return Hit{Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
+	return discovery.Hit{Title: h.Title, Home: c, PhotoURLs: h.PhotoURLs[:min(len(h.PhotoURLs), 6)]}, true
 }
 
 type page struct {
@@ -96,13 +82,13 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 }
 
 // Search sends a fixed borough envelope. Both private destinations stay local.
-func Search(ctx context.Context, client *http.Client, s listing.Settings) (hits []Hit, checked int, limited bool, err error) {
+func Search(ctx context.Context, client *http.Client, s listing.Settings) (hits []discovery.Hit, checked int, limited bool, err error) {
 	args := map[string]any{
 		"bounds": map[string]float64{"north": 40.775, "south": 40.699, "west": -74.022, "east": -73.95},
 		"moveIn": s.Stay.Start, "moveOut": s.Stay.End, "minBedrooms": max(1, s.Bedrooms),
 		"placeType": "entire_home", "maxMonthlyPrice": s.Budget / 100, "pageSize": 24,
 	}
-	plans := s.Plans()
+	accept := discovery.Screen(s)
 	for range 5 {
 		p, e := fetch(ctx, client, args)
 		if e != nil {
@@ -110,7 +96,7 @@ func Search(ctx context.Context, client *http.Client, s listing.Settings) (hits 
 		}
 		for _, home := range p.Results {
 			checked++
-			if hit, ok := home.match(s); ok && hit.Home.JourneysTo(plans).Fits() {
+			if hit, ok := home.match(s); ok && accept(hit.Home) {
 				hits = append(hits, hit)
 			}
 		}

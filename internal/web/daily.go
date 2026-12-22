@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/ohana"
 )
@@ -16,7 +17,7 @@ type report struct {
 	Attempt, Success string
 	Checked, Added   int
 	Limited, Failed  bool
-	Hits             []ohana.Hit
+	Hits             []discovery.Hit
 }
 
 func bearer(r *http.Request, secret string) bool {
