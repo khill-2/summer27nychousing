@@ -15,6 +15,9 @@ func shortDate(raw string) string {
 	return date.Format("Jan 2")
 }
 func money(c listing.Cents) string {
+	if c < 0 {
+		return "-" + money(-c)
+	}
 	whole, frac, _ := strings.Cut(c.String()[1:], ".")
 	for i := len(whole) - 3; i > 0; i -= 3 {
 		whole = whole[:i] + "," + whole[i:]
