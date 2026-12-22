@@ -1,0 +1,7 @@
+*.db
+*.db-*
+.env
+/bin/
+*.eml
+*.mbox
+sample-emails/
