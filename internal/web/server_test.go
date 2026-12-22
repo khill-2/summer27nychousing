@@ -12,6 +12,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 	"summer27nychousing/internal/demo"
+	"summer27nychousing/internal/discovery"
+	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/store"
 )
 
@@ -52,6 +54,24 @@ func TestPostgresSearch(t *testing.T) {
 	}
 	defer db.Close()
 	sharedSearch(t, db)
+	ctx := t.Context()
+	c := listing.Candidate{Source: listing.Source{Site: "liveohana.ai", SiteListingID: "/listing/pg", URL: "https://liveohana.ai/listing/pg"}, Price: listing.Price{Rent: 500000}}
+	d := report{Sources: []discovery.SourceStatus{{Name: "Ohana", Site: c.Site}}, Hits: []discovery.Hit{{Home: c}}}
+	for _, rent := range []listing.Cents{500000, 490000} {
+		d.Hits[0].Home.Rent = rent
+		saved, err := db.SaveDaily(ctx, d)
+		if err != nil || saved.Added != 1 {
+			t.Fatal(err, saved)
+		}
+		leads, err := db.Inbox(ctx)
+		if err != nil || len(leads) == 0 || leads[0].Snapshot == nil || leads[0].Snapshot.Home.Rent != rent {
+			t.Fatal(err, leads)
+		}
+		if err = db.Dismiss(ctx, leads[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
+
 }
 
 func sharedSearch(t *testing.T, db *store.Store) {
