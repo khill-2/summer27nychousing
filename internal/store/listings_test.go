@@ -94,3 +94,28 @@ func TestQueue(t *testing.T) {
 		}
 	}
 }
+
+func TestDismissedLeadReplay(t *testing.T) {
+	db, err := Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	ctx := t.Context()
+	src := listing.Source{Site: "example.org", SiteListingID: "1", URL: "https://example.org/1"}
+	for _, want := range []int{1, 0} {
+		n, err := db.Import(ctx, []listing.Source{src, src}, "Dot")
+		if err != nil || n != want {
+			t.Fatal(n, err)
+		}
+		rows, err := db.Inbox(ctx)
+		if err != nil || len(rows) != want {
+			t.Fatal(rows, err)
+		}
+		if want == 1 {
+			if err := db.Dismiss(ctx, rows[0].ID); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+}

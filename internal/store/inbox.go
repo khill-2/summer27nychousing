@@ -11,24 +11,39 @@ type Lead struct {
 }
 
 func (s *Store) Queue(ctx context.Context, sources []listing.Source, user string) error {
+	_, err := s.Import(ctx, sources, user)
+	return err
+}
+
+// Import counts only new leads. Retain dismissed identities across retries.
+func (s *Store) Import(ctx context.Context, sources []listing.Source, user string) (int, error) {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	defer tx.Rollback()
+	added := 0
 	for _, source := range sources {
-		_, err = tx.ExecContext(ctx, `INSERT INTO candidates(payload,added_by,site,source_id)
+		result, err := tx.ExecContext(ctx, `INSERT INTO candidates(payload,added_by,site,source_id)
  SELECT $1,$2,$3,$4 WHERE NOT EXISTS(SELECT 1 FROM listing_sources WHERE site=$5 AND site_listing_id=$6)
  ON CONFLICT(site,source_id) DO NOTHING`, source.URL, user, source.Site, source.SiteListingID, source.Site, source.SiteListingID)
 		if err != nil {
-			return err
+			return 0, err
 		}
+		n, err := result.RowsAffected()
+		if err != nil {
+			return 0, err
+		}
+		added += int(n)
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	return added, nil
 }
 
 func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,payload,added_by FROM candidates ORDER BY id DESC")
+	rows, err := s.db.QueryContext(ctx, "SELECT id,payload,added_by FROM candidates WHERE dismissed=0 ORDER BY id DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -45,6 +60,6 @@ func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
 }
 
 func (s *Store) Dismiss(ctx context.Context, id int64) error {
-	_, err := s.db.ExecContext(ctx, "DELETE FROM candidates WHERE id=$1", id)
+	_, err := s.db.ExecContext(ctx, "UPDATE candidates SET dismissed=1, payload='' WHERE id=$1", id)
 	return err
 }
