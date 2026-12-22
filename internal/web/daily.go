@@ -6,14 +6,27 @@ import (
 	"encoding/json"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 
 	"summer27nychousing/internal/discovery"
+	"summer27nychousing/internal/junehomes"
+	"summer27nychousing/internal/landing"
 	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/ohana"
 )
 
+type provider struct {
+	name, site string
+	search     discovery.Search
+}
+type sourceStatus struct {
+	Name, Site, Success      string
+	Checked, Eligible, Added int
+	Limited, Failed          bool
+}
 type report struct {
+	Sources          []sourceStatus
 	Attempt, Success string
 	Checked, Added   int
 	Limited, Failed  bool
@@ -44,49 +57,109 @@ func (s *server) daily(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Set both offices", http.StatusConflict)
 		return
 	}
-	d.Attempt = time.Now().UTC().Format("Jan 2, 15:04 UTC")
-	deadline, cancel := context.WithTimeout(ctx, 22*time.Second)
-	defer cancel()
-	hits, checked, limited, err := ohana.Search(deadline, http.DefaultClient, settings)
-	d.Failed = err != nil
-	if !d.Failed {
-		sources := make([]listing.Source, len(hits))
-		for i, h := range hits {
-			sources[i] = h.Home.Source
-		}
-		added, e := s.db.Import(ctx, sources, "Ohana")
-		if e != nil {
-			failure(w, e)
-			return
-		}
-		d.Success, d.Hits, d.Checked, d.Added, d.Limited = d.Attempt, hits, checked, added, limited
+	d, err = s.check(ctx, settings, d, []provider{
+		{"Ohana", "liveohana.ai", ohana.Search},
+		{"Landing", "hellolanding.com", landing.Search},
+		{"June Homes", "junehomes.com", junehomes.Search},
+	})
+	if err != nil {
+		failure(w, err)
+		return
 	}
 	if err := s.db.SaveState(ctx, "daily", d); err != nil {
 		failure(w, err)
 		return
 	}
-	if d.Failed {
-		http.Error(w, "Daily source unavailable", http.StatusBadGateway)
-		return
-	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]any{"checked": checked, "eligible": len(hits), "added": d.Added, "limited": limited})
+	if d.Failed {
+		w.WriteHeader(http.StatusBadGateway)
+	}
+	json.NewEncoder(w).Encode(map[string]any{"checked": d.Checked, "added": d.Added, "limited": d.Limited, "sources": d.Sources})
+}
+
+// Search independently within one deadline, then serialize database writes.
+// A failed provider retains only its own previous leads and last success.
+func (s *server) check(ctx context.Context, settings listing.Settings, old report, providers []provider) (report, error) {
+	d := report{Attempt: time.Now().UTC().Format("Jan 2, 15:04 UTC"), Failed: true}
+	deadline, cancel := context.WithTimeout(ctx, 20*time.Second)
+	defer cancel()
+	type result struct {
+		sourceStatus
+		hits []discovery.Hit
+	}
+	results := make([]result, len(providers))
+	var wg sync.WaitGroup
+	for i, p := range providers {
+		wg.Go(func() {
+			hits, n, limited, err := p.search(deadline, http.DefaultClient, settings)
+			results[i] = result{sourceStatus{Name: p.name, Site: p.site, Checked: n, Limited: limited, Failed: err != nil}, hits}
+		})
+	}
+	wg.Wait()
+	for _, r := range results {
+		if r.Failed {
+			if len(old.Sources) == 0 && r.Site == "liveohana.ai" {
+				r.Success = old.Success
+			}
+			for _, prev := range old.Sources {
+				if prev.Site == r.Site {
+					r.Success = prev.Success
+				}
+			}
+			for _, h := range old.Hits {
+				if h.Home.Site == r.Site {
+					d.Hits = append(d.Hits, h)
+				}
+			}
+		} else {
+			sources := make([]listing.Source, len(r.hits))
+			for i, h := range r.hits {
+				sources[i] = h.Home.Source
+			}
+			added, err := s.db.Import(ctx, sources, r.Name)
+			if err != nil {
+				return report{}, err
+			}
+			r.Added, r.Eligible, r.Success = added, len(r.hits), d.Attempt
+			d.Failed = false
+			d.Success = d.Attempt
+			d.Checked += r.Checked
+			d.Added += added
+			d.Limited = d.Limited || r.Limited
+			d.Hits = append(d.Hits, r.hits...)
+		}
+		d.Sources = append(d.Sources, r.sourceStatus)
+	}
+	return d, nil
+}
+
+func (d report) Stale(site string) bool {
+	for _, p := range d.Sources {
+		if site == p.Site {
+			return p.Failed
+		}
+	}
+	return d.Failed
 }
 
 // Only show current, pending leads. Recheck after either person edits settings.
 func (v *view) dailyHomes() {
-	pending := map[string]int64{}
+	pending := map[[2]string]int64{}
 	for _, l := range v.Leads {
-		pending[l.URL] = l.ID
+		pending[[2]string{l.Site, l.SourceID}] = l.ID
 	}
 	var homes []listing.Listing
 	for _, hit := range v.Daily.Hits {
-		if id := pending[hit.Home.URL]; id != 0 {
+		if hit.Home.Site == "junehomes.com" && v.Filter.Get("fit") != "" {
+			continue
+		}
+		key := [2]string{hit.Home.Site, hit.Home.SiteListingID}
+		if id := pending[key]; id != 0 {
 			h := listing.Listing{Candidate: hit.Home, ID: id, Status: listing.Active}
 			h.Note = hit.Title
 			h.PhotoURLs = hit.PhotoURLs
 			homes = append(homes, h)
-			delete(pending, hit.Home.URL)
+			delete(pending, key)
 		}
 	}
 	if len(homes) == 0 || v.Filter.Get("commute") == "review" {

@@ -6,8 +6,8 @@ import (
 )
 
 type Lead struct {
-	ID        int64
-	URL, User string
+	ID                        int64
+	URL, User, Site, SourceID string
 }
 
 func (s *Store) Queue(ctx context.Context, sources []listing.Source, user string) error {
@@ -43,7 +43,7 @@ func (s *Store) Import(ctx context.Context, sources []listing.Source, user strin
 }
 
 func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
-	rows, err := s.db.QueryContext(ctx, "SELECT id,payload,added_by FROM candidates WHERE dismissed=0 ORDER BY id DESC")
+	rows, err := s.db.QueryContext(ctx, "SELECT id,payload,added_by,COALESCE(site,''),COALESCE(source_id,'') FROM candidates WHERE dismissed=0 ORDER BY id DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -51,7 +51,7 @@ func (s *Store) Inbox(ctx context.Context) ([]Lead, error) {
 	var leads []Lead
 	for rows.Next() {
 		var l Lead
-		if err := rows.Scan(&l.ID, &l.URL, &l.User); err != nil {
+		if err := rows.Scan(&l.ID, &l.URL, &l.User, &l.Site, &l.SourceID); err != nil {
 			return nil, err
 		}
 		leads = append(leads, l)

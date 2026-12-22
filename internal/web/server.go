@@ -213,12 +213,18 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 			if strconv.FormatInt(lead.ID, 10) == raw {
 				v.Form = url.Values{"link": {lead.URL}}
 				for _, h := range v.Daily.Hits {
-					if h.Home.URL == lead.URL {
+					if h.Home.Site == lead.Site && h.Home.SiteListingID == lead.SourceID {
+						v.Form.Set("link", h.Home.URL)
+						v.Form.Set("address", h.Home.Address)
 						v.Form.Set("rent", h.Home.Rent.String()[1:])
 						v.Form.Set("beds", strconv.Itoa(h.Home.Beds))
 						v.Form.Set("neighborhood", h.Home.Neighborhood)
 						v.Form.Set("start", max(h.Home.Available.Start, v.Stay.Start))
-						v.Form.Set("end", min(h.Home.Available.End, v.Stay.End))
+						if h.Home.Site == "junehomes.com" {
+							v.Form.Set("end", "")
+						} else {
+							v.Form.Set("end", min(h.Home.Available.End, v.Stay.End))
+						}
 					}
 				}
 				break

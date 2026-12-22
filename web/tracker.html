@@ -72,7 +72,7 @@
 <label>Neighborhood<input required name="neighborhood" value="{{.Form.Get "neighborhood"}}"></label>
 <label>Bedrooms<input type="number" min="0" max="99" required name="beds" value="{{or (.Form.Get "beds") .Bedrooms}}"></label>
 <label>Check-in<input type="date" required name="start" value="{{or (.Form.Get "start") .Stay.Start}}"></label>
-<label>Check-out<input type="date" required name="end" value="{{or (.Form.Get "end") .Stay.End}}"></label>
+<label>Check-out<input type="date" required name="end" value="{{if .Form.Has "end"}}{{.Form.Get "end"}}{{else}}{{.Stay.End}}{{end}}"></label>
 <label>Rent / month ($)<input inputmode="decimal" required name="rent" value="{{.Form.Get "rent"}}"></label>
 <label>Utilities / month ($)<input inputmode="decimal" name="utilities" placeholder="0" value="{{.Form.Get "utilities"}}"></label>
 <label>One-time fees ($)<input inputmode="decimal" name="fees" placeholder="0" value="{{.Form.Get "fees"}}"></label>

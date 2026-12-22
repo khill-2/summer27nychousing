@@ -1,6 +1,8 @@
 package web
 
 import (
+	"context"
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -59,5 +61,31 @@ func TestDailyDashboard(t *testing.T) {
 		if w.Code != 200 || strings.Contains(body, `id="lead-1"`) != test.visible || strings.Contains(body, "Check failed") != test.private || strings.Count(body, "data-office=") != 2 {
 			t.Fatalf("dashboard mismatch %+v %d", test, w.Code)
 		}
+	}
+}
+
+func TestPartialSearchAndReplay(t *testing.T) {
+	db, err := store.Open(":memory:")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	s := server{db: db}
+	old := report{Success: "yesterday", Hits: []discovery.Hit{{Home: listing.Candidate{Source: listing.Source{Site: "liveohana.ai"}}}}}
+	providers := []provider{
+		{"Ohana", "liveohana.ai", func(context.Context, *http.Client, listing.Settings) ([]discovery.Hit, int, bool, error) {
+			return nil, 0, false, context.DeadlineExceeded
+		}},
+		{"Landing", "hellolanding.com", func(context.Context, *http.Client, listing.Settings) ([]discovery.Hit, int, bool, error) {
+			src := listing.Source{Site: "hellolanding.com", SiteListingID: "/homes/1", URL: "https://www.hellolanding.com/homes/1"}
+			return []discovery.Hit{{Home: listing.Candidate{Source: src}}}, 23, true, nil
+		}},
+	}
+	for _, added := range []int{1, 0} {
+		d, err := s.check(t.Context(), demo.Settings(), old, providers)
+		if err != nil || d.Failed || !d.Stale("liveohana.ai") || d.Sources[0].Success != "yesterday" || d.Added != added || d.Checked != 23 || len(d.Hits) != 2 || !d.Limited {
+			t.Fatal(d, err)
+		}
+		old = d
 	}
 }
