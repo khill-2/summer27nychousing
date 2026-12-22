@@ -73,8 +73,8 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	protected := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
-		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc https://tile.openstreetmap.org; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		r.Body = http.MaxBytesReader(w, r.Body, 32<<10)
 		if r.Method == "POST" && r.ParseForm() != nil {
 			http.Error(w, "Invalid or oversized form", 400)

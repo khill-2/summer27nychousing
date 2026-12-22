@@ -56,5 +56,80 @@ async function initMap(){
   legend.textContent=pins.length+" of "+cards.length+" mapped · "+pins.filter(p=>!p.exact).length+" approximate";
   if (!pins.length) return mapRoot.textContent="Add a recognized NYC neighborhood or pin a street address.";
   draw(areas,pins);
+  streetToggle(pins);
 }
 if(cards.length) initMap().catch(()=>panel.hidden=true);
+
+function loadLibrary() {
+  if (window.maplibregl) return Promise.resolve();
+  const root="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.";
+  return Promise.all(["js","css"].map(type=>new Promise((resolve,reject)=>{
+    const el=document.createElement(type==="js"?"script":"link");
+    el.crossOrigin="anonymous";
+    el.onload=resolve;
+    el.onerror=reject;
+    if(type==="js"){
+      el.integrity="sha384-/L1njH4bbgNt9Uk3HwJ272N9fxJzRBQCxhtwGkZiqgl+Nxpq2ETUNZhNMNV1RgyW";
+      el.src=root+type;
+    }else{
+      el.integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd";
+      el.rel="stylesheet";
+      el.href=root+type;
+    }
+    document.head.append(el);
+  })));
+}
+
+function streetToggle(pins) {
+  const button=document.querySelector("#streets");
+  button.hidden=false;
+  const container=document.createElement("div");
+  container.id="street-view";
+  container.hidden=true;
+  mapRoot.after(container);
+  let map;
+  button.onclick=async()=>{
+    if(map){
+      map.remove();
+      map=null;
+      container.hidden=true;
+      mapRoot.hidden=false;
+      button.textContent="Street map";
+      return;
+    }
+    button.disabled=true;
+    try {
+      await loadLibrary();
+      container.hidden=false;
+      const bounds=new maplibregl.LngLatBounds();
+      for(const p of pins) bounds.extend([p.lng,p.lat]);
+      map=new maplibregl.Map({
+        container,bounds,fitBoundsOptions:{padding:55,maxZoom:15},
+        style:{version:8,sources:{base:{type:"raster",tileSize:256,
+          tiles:["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+          attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}},
+          layers:[{id:"base",source:"base",type:"raster"}]}
+      });
+      mapRoot.hidden=true;
+      button.textContent="Overview";
+      map.addControl(new maplibregl.NavigationControl());
+      const positions=new Map();
+      for(const p of pins){
+        const key=p.lng+","+p.lat;
+        const n=positions.get(key)||0;
+        positions.set(key,n+1);
+        const marker=document.createElement("button");
+        marker.textContent=(p.exact?"":"≈ ")+p.card.dataset.cost;
+        marker.title=p.card.dataset.name;
+        marker.onclick=()=>selectHome(p);
+        new maplibregl.Marker({element:marker,offset:[0,-36*n]}).setLngLat([p.lng,p.lat]).addTo(map);
+      }
+    } catch {
+      if(map) map.remove();
+      map=null;
+      container.hidden=true;
+      mapRoot.hidden=false;
+      button.textContent="Retry street map";
+    } finally {button.disabled=false;}
+  };
+}

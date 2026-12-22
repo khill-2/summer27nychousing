@@ -52,3 +52,4 @@ aside small {letter-spacing:0;font-size:12px}
 #map text {font:bold 12px system-ui;fill:white}
 article:target {outline:3px solid #168779;scroll-margin-top:40px}
 @media(max-width:800px){.results:has(aside:not([hidden])) {display:block}aside {position:static;max-width:440px;margin:auto}}
+#street-view {height:460px;border-radius:16px;margin:10px 0}
