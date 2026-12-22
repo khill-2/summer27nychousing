@@ -24,6 +24,7 @@ type server struct {
 	page     *template.Template
 }
 type view struct {
+	Leads   []store.Lead
 	Compare []listing.Listing
 	listing.Settings
 	User, Error  string
@@ -70,6 +71,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 		}
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	})
+	mux.HandleFunc("POST /inbox", s.inbox)
 	mux.HandleFunc("POST /settings", s.saveSettings)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /{$}", s.listings)
@@ -126,7 +128,21 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		failure(w, err)
 		return
 	}
+	v.Leads, err = s.db.Inbox(r.Context())
+	if err != nil {
+		failure(w, err)
+		return
+	}
 	v.Filter = r.URL.Query()
+	if raw := v.Filter.Get("lead"); raw != "" {
+		v.Filter.Del("lead")
+		for _, lead := range v.Leads {
+			if strconv.FormatInt(lead.ID, 10) == raw {
+				v.Form = url.Values{"link": {lead.URL}}
+				break
+			}
+		}
+	}
 	if raw := v.Filter.Get("edit"); raw != "" {
 		v.Filter.Del("edit")
 		for _, l := range rows {

@@ -35,6 +35,7 @@
 <label>Monthly budget ($)<input name="budget" required inputmode="decimal" value="{{slice .Budget.String 1}}"></label>
 <button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+{{template "inbox" .}}
 <details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}Quick add{{end}}</summary>
 <form class="grid" method="post" action="/listings{{if .Editing}}/{{.Editing}}?{{.Filter.Encode}}{{end}}">
 {{if .Editing}}<input type="hidden" name="revision" value="{{.Form.Get "revision"}}"><input type="hidden" name="action" value="Edit">{{end}}

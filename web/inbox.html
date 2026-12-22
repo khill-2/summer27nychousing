@@ -1,0 +1,14 @@
+{{define "inbox"}}
+<details id="inbox" {{if .Filter.Has "inbox"}}open{{end}}>
+<summary>Inbox · {{len .Leads}}</summary>
+<p>Paste up to 50 direct listing links from alerts. Leave out personal tracking links.</p>
+<form method="post" action="/inbox">
+<textarea aria-label="Listing links" rows="3" required name="links" placeholder="One listing URL per line"></textarea>
+<button class="primary">Queue links</button></form>
+{{range .Leads}}
+<div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.URL}}</a>
+<span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>
+<form method="post" action="/inbox"><button name="dismiss" value="{{.ID}}">Dismiss</button></form></div>
+{{end}}
+</details>
+{{end}}
