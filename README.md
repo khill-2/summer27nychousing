@@ -116,3 +116,16 @@ Download NYC Planning's [NTA GeoJSON](https://data.cityofnewyork.us/d/9nt8-h7nd)
 and the [MTA subway feed](https://rrgtfsfeeds.s3.amazonaws.com/gtfs_subway.zip).
 With Shapely 2 installed, run `python scripts/commute.py nyc.json subway.zip`,
 check the feed dates, update the timetable notice and run `make test lint`.
+
+## Listing previews
+
+Public examples are a dated snapshot from Ohana's public listings. Their
+starting rents exclude utilities. They use approximate destinations and
+stay separate from the private search. Example links may expire.
+
+Expanding a saved listing requests photo metadata from a supported public
+listing page. Images load from the original provider without a referrer,
+so the image host can see the browser's IP. When previews are unavailable,
+use the source button. Daily Ohana discoveries use supplied photo links.
+The office icons are from [Citi](https://www.citigroup.com/global/citigroup-ui/akpublic/images/gpa_favicon.ico)
+and [Datadog](https://www.datadoghq.com/favicon.ico).
