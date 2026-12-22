@@ -154,3 +154,6 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 #stipend summary::after {content:" +"}
 #stipend[open] summary::after {content:" −"}
 #stipend small {display:block;color:var(--muted);margin-top:10px;max-width:84ch}
+.listing .balance {color:#111;font-weight:700;font-variant-numeric:tabular-nums}
+.cash-detail {font-size:14px}
+.examples {margin:12px 0}

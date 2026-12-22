@@ -34,6 +34,7 @@ type view struct {
 	Leads            []store.Lead
 	Daily            report
 	Discoveries      []listing.Listing
+	Examples         []listing.Listing
 	Compare          []listing.Listing
 	listing.Settings
 	User, Error  string
@@ -159,6 +160,9 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 	if err := s.db.State(r.Context(), "stipend/"+v.User, &v.Stipend); err != nil {
 		failure(w, err)
 		return
+	}
+	if v.Stipend.MonthlyPay > 0 {
+		v.Examples = s.guestRows
 	}
 	status := 200
 	if r.Method == "POST" {

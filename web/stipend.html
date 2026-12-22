@@ -1,15 +1,25 @@
 {{define "stipend"}}
 <details id="stipend" {{if .Filter.Has "stipend"}}open{{end}}>
-<summary>My housing stipend</summary>
+<summary>My monthly budget{{if .Stipend.MonthlyPay}} · {{money (.Stipend.AtBudget .Settings)}} left at the rent limit{{end}}</summary>
 <p>Only your account sees these amounts. The shared budget stays the same.</p>
 <form method="post" action="/stipend" class="grid">
-<label>One-time gross ($)<input name="gross" required inputmode="decimal" value="{{slice .Stipend.Gross.String 1}}"></label>
+<label>Monthly take-home ($)<input name="pay" inputmode="decimal" placeholder="After withholding" {{if .Stipend.MonthlyPay}}value="{{slice .Stipend.MonthlyPay.String 1}}"{{end}}></label>
+<label>One-time stipend ($)<input name="gross" required inputmode="decimal" value="{{slice .Stipend.Gross.String 1}}"></label>
 <label>Withholding (%)<input name="rate" required inputmode="decimal" value="{{slice .Stipend.Rate.String 1}}"></label>
 <button class="primary">Save estimate</button>
 </form>
+{{if .Stipend.MonthlyPay}}
+<p>{{money .Stipend.MonthlyPay}} take-home + {{money (.Stipend.Allocation .Months)}} stipend per month, less half the all-in housing cost. This is a monthly average across {{.Months}} billing months. Extra nights and future tax refunds are excluded.</p>
+{{end}}
 {{if .Stipend.Gross}}
 <p>Estimated payout <strong>{{money .Stipend.Net}}</strong> · Your remaining share at the budget limit <strong>{{money (.Stipend.Gap .Settings)}}</strong> over {{.Months}} billing months.</p>
 {{end}}
 <small>41.35% assumes 22% federal, 11.70% NY State and 7.65% Social Security and Medicare on a separate taxable payment. Excludes NYC resident tax. Enter 0 if you know the net amount. Final tax may differ.</small>
+{{if .Examples}}
+<details class="examples"><summary>Try the public examples</summary>
+<p>Sample rents only. Utilities and other charges could reduce the amount left.</p>
+<div class="scroll"><table><thead><tr><th>Example</th><th>Your rent / mo</th><th>Left / mo</th></tr></thead>
+<tbody>{{range .Examples}}<tr><td><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.Neighborhood}}</a></td><td>{{money (.Each $.Months)}}</td><td>{{money ($.Stipend.Left $.Months (.Each $.Months))}}</td></tr>{{end}}</tbody></table></div>
+</details>{{end}}
 </details>
 {{end}}
