@@ -129,31 +129,19 @@ func parse(data []byte, stay listing.Window) ([]discovery.Hit, bool, error) {
 
 func Search(ctx context.Context, client *http.Client, s listing.Settings) ([]discovery.Hit, int, bool, error) {
 	base := "https://junehomes.com" + path + "?areas=manhattan&bedrooms=" + strconv.Itoa(s.Bedrooms) + "&hometype=entire_apartment"
-	accept := discovery.Screen(s)
-	var hits []discovery.Hit
-	checked := 0
-	for page := 1; page <= 5; page++ {
+	return discovery.Scan(ctx, "June Homes", s, 5, func(page int) (discovery.Page, error) {
 		endpoint := base
 		if page > 1 {
 			endpoint += "&page=" + strconv.Itoa(page)
 		}
 		data, err := discovery.Get(ctx, client, endpoint)
 		if err != nil {
-			return nil, checked, false, err
+			return discovery.Page{}, err
 		}
 		homes, next, err := parse(data, s.Stay)
 		if err != nil {
-			return nil, checked, false, err
+			return discovery.Page{}, err
 		}
-		checked += len(homes)
-		for _, h := range homes {
-			if accept(h.Home) {
-				hits = append(hits, h)
-			}
-		}
-		if !next {
-			return hits, checked, false, nil
-		}
-	}
-	return hits, checked, true, nil
+		return discovery.Page{Offers: homes, More: next}, nil
+	})
 }

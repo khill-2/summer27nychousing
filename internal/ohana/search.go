@@ -6,12 +6,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"net/http"
 	"summer27nychousing/internal/alerts"
 	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
+	"time"
 )
 
 type Home struct {
@@ -29,8 +31,16 @@ type Home struct {
 
 func (h Home) match(s listing.Settings) (discovery.Hit, bool) {
 	src, ok := alerts.Source(h.URL)
-	if !ok || src.Site != "liveohana.ai" || h.PlaceType != "entire_home" || h.Bedrooms < float64(s.Bedrooms) || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > float64(s.Budget)/100 {
+	if !ok || src.Site != "liveohana.ai" || h.PlaceType == "" || h.Bedrooms <= 0 || h.ApproximateLocation.Latitude == 0 || h.ApproximateLocation.Longitude == 0 || h.MonthlyPrice.Currency != "USD" || h.MonthlyPrice.Amount <= 0 || h.MonthlyPrice.Amount > 1e9 {
 		return discovery.Hit{}, false
+	}
+	if _, err := time.Parse(time.DateOnly, h.Availability.AvailableFrom); err != nil {
+		return discovery.Hit{}, false
+	}
+	if h.Availability.AvailableUntil != "" {
+		if _, err := time.Parse(time.DateOnly, h.Availability.AvailableUntil); err != nil {
+			return discovery.Hit{}, false
+		}
 	}
 	c := listing.Candidate{
 		Source:       src,
@@ -66,6 +76,9 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 		return page{}, err
 	}
 	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		return page{}, fmt.Errorf("Ohana HTTP %d", res.StatusCode)
+	}
 	var envelope struct {
 		Result struct {
 			IsError           bool
@@ -74,7 +87,10 @@ func fetch(ctx context.Context, client *http.Client, args map[string]any) (page,
 	}
 	err = json.NewDecoder(io.LimitReader(res.Body, 4<<20)).Decode(&envelope)
 	p := envelope.Result.StructuredContent
-	if res.StatusCode != 200 || err != nil || envelope.Result.IsError || p.Results == nil {
+	if err != nil {
+		return page{}, fmt.Errorf("decode Ohana page: %w", err)
+	}
+	if envelope.Result.IsError || p.Results == nil {
 		return page{}, errors.New("search unavailable from Ohana")
 	}
 	return p, nil
@@ -87,22 +103,26 @@ func Search(ctx context.Context, client *http.Client, s listing.Settings) (hits 
 		"moveIn": s.Stay.Start, "moveOut": s.Stay.End, "minBedrooms": max(1, s.Bedrooms),
 		"placeType": "entire_home", "maxMonthlyPrice": s.Budget / 100, "pageSize": 24,
 	}
-	accept := discovery.Screen(s)
-	for range 5 {
-		p, e := fetch(ctx, client, args)
-		if e != nil {
-			return nil, checked, false, e
+	return discovery.Scan(ctx, "Ohana", s, 10, func(_ int) (discovery.Page, error) {
+		p, err := fetch(ctx, client, args)
+		if err != nil {
+			return discovery.Page{}, err
 		}
+		out := discovery.Page{More: p.NextCursor != ""}
 		for _, home := range p.Results {
-			checked++
-			if hit, ok := home.match(s); ok && accept(hit.Home) {
-				hits = append(hits, hit)
+			if home.PlaceType != "" && home.PlaceType != "entire_home" || home.Bedrooms != math.Trunc(home.Bedrooms) {
+				out.Bedrooms++
+				continue
+			}
+			if hit, ok := home.match(s); ok {
+				out.Offers = append(out.Offers, hit)
+			} else {
+				out.Invalid++
 			}
 		}
-		if p.NextCursor == "" {
-			return hits, checked, false, nil
+		if out.More && len(out.Offers)+out.Bedrooms > 0 {
+			args["cursor"] = p.NextCursor
 		}
-		args["cursor"] = p.NextCursor
-	}
-	return hits, checked, true, nil
+		return out, nil
+	})
 }

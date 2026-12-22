@@ -56,14 +56,11 @@ func (a apartment) hit(stay listing.Window) (discovery.Hit, bool) {
 
 func Search(ctx context.Context, client *http.Client, s listing.Settings) ([]discovery.Hit, int, bool, error) {
 	q := url.Values{"market": {"new-york-ny"}, "check_in": {s.Stay.Start}, "check_out": {s.Stay.End}, "bedrooms": {strconv.Itoa(s.Bedrooms)}, "price_unit": {"per_month"}, "max_price": {strconv.Itoa(int(s.Budget / 100))}, "per_page": {"40"}}
-	accept := discovery.Screen(s)
-	var hits []discovery.Hit
-	checked := 0
-	for page := 1; page <= 3; page++ {
+	return discovery.Scan(ctx, "Landing", s, 3, func(page int) (discovery.Page, error) {
 		q.Set("page", strconv.Itoa(page))
 		data, err := discovery.Get(ctx, client, origin+"/api/public/search?"+q.Encode())
 		if err != nil {
-			return nil, checked, false, err
+			return discovery.Page{}, err
 		}
 		var result struct {
 			Homes []apartment
@@ -71,17 +68,20 @@ func Search(ctx context.Context, client *http.Client, s listing.Settings) ([]dis
 			Pages int `json:"total_pages"`
 		}
 		if json.Unmarshal(data, &result) != nil || result.Homes == nil || result.Page != page {
-			return nil, checked, false, errors.New("invalid landing results")
+			return discovery.Page{}, errors.New("invalid landing results")
 		}
+		out := discovery.Page{More: page < result.Pages}
 		for _, a := range result.Homes {
-			checked++
-			if h, ok := a.hit(s.Stay); ok && accept(h.Home) {
-				hits = append(hits, h)
+			if a.State != "" && a.State != "NY" {
+				out.Location++
+				continue
+			}
+			if h, ok := a.hit(s.Stay); ok && a.Price > 0 && a.Latitude != 0 && a.Longitude != 0 {
+				out.Offers = append(out.Offers, h)
+			} else {
+				out.Invalid++
 			}
 		}
-		if page >= result.Pages {
-			return hits, checked, false, nil
-		}
-	}
-	return hits, checked, true, nil
+		return out, nil
+	})
 }

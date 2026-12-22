@@ -4,6 +4,7 @@ package discovery
 import (
 	"context"
 	"net/http"
+	"summer27nychousing/internal/commute"
 	"summer27nychousing/internal/listing"
 )
 
@@ -25,10 +26,21 @@ func inCorridor(lat, lng float64) bool {
 	return lat >= 40.699 && lat <= 40.7645-0.42*(lng+73.973)
 }
 
-func Screen(s listing.Settings) func(listing.Candidate) bool {
+func screen(s listing.Settings) func(listing.Candidate) string {
 	plans := s.Plans()
-	return func(c listing.Candidate) bool {
-		return c.Rent > 0 && c.Monthly(s.Months) <= s.Budget && c.Beds >= s.Bedrooms &&
-			inCorridor(c.Lat, c.Lng) && c.Available.Nights() > 0 && s.Stay.Fit(c.Available) != "No fit" && c.JourneysTo(plans).Fits()
+	return func(c listing.Candidate) string {
+		switch {
+		case c.Rent <= 0 || c.Monthly(s.Months) > s.Budget:
+			return "price"
+		case c.Beds < s.Bedrooms:
+			return "bedrooms"
+		case !inCorridor(c.Lat, c.Lng) || !(commute.Point{Lat: c.Lat, Lng: c.Lng}).Manhattan():
+			return "location"
+		case c.Available.Nights() == 0 || s.Stay.Fit(c.Available) == "No fit":
+			return "dates"
+		case !c.JourneysTo(plans).Fits():
+			return "commute"
+		}
+		return ""
 	}
 }
