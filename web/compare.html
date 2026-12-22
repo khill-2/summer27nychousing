@@ -7,6 +7,7 @@
 <tbody>
 <tr><th>{{(index .Offices 0).Name}}</th>{{range .Compare}}<td>{{.Trips.First}}</td>{{end}}</tr>
 <tr><th>{{(index .Offices 1).Name}}</th>{{range .Compare}}<td>{{.Trips.Second}}</td>{{end}}</tr>
+{{if .Stipend.MonthlyPay}}<tr><th>Left after rent / mo</th>{{range .Compare}}<td><strong>{{money ($.Stipend.Left $.Months (.Each $.Months))}}</strong></td>{{end}}</tr>{{end}}
 <tr><th>Monthly total</th>{{range .Compare}}<td>{{.Monthly $.Months}}</td>{{end}}</tr>
 <tr><th>Each per month</th>{{range .Compare}}<td>{{.Each $.Months}}</td>{{end}}</tr>
 {{if not .Sample}}<tr><th>Entire stay</th>{{range .Compare}}<td>{{.Total $.Months}}</td>{{end}}</tr>

@@ -97,7 +97,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 		return request(nil, "/login", url.Values{"user": {name}, "password": {"test"}}, 303).Result().Cookies()[0]
 	}
 	alex, sam := login("alex"), login("sam")
-	stipend := url.Values{"gross": {"1234.56"}, "rate": {"41.35"}}
+	stipend := url.Values{"pay": {"4500"}, "gross": {"1234.56"}, "rate": {"41.35"}}
 	request(nil, "/stipend", stipend, 401)
 	request(alex, "/stipend", stipend, 303)
 	for _, cookie := range []*http.Cookie{alex, sam, nil} {
@@ -123,6 +123,9 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/listings", form, 303)
 	request(sam, "/listings/1", url.Values{"revision": {"0"}, "action": {"Pass"}}, 303)
 	page := request(alex, "/", nil, 200).Body.String()
+	if !strings.Contains(page, "$2,041.36 left/mo") || strings.Contains(request(sam, "/", nil, 200).Body.String(), "left/mo") {
+		t.Fatal("private monthly balances")
+	}
 	for _, want := range []string{`href="https://example.org/1"`, "$5,400", "10 nights uncovered", "Added by alex", "Added by sam", "Pass by sam", "&lt;script&gt;"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
@@ -132,7 +135,7 @@ func sharedSearch(t *testing.T, db *store.Store) {
 	request(sam, "/settings", url.Values{"0name": {"Private HQ"}, "0address": {"A"}, "0located": {"A"}, "0lat": {"40.7506"}, "0lng": {"-73.9935"}, "1name": {"B"}, "1address": {"B"}, "1located": {"B"}, "1lat": {"40.735"}, "1lng": {"-73.9905"}, "bedrooms": {"2"}, "months": {"3"}, "budget": {"5600"}, "start": {"2027-05-22"}, "end": {"2027-08-23"}}, 303)
 	request(sam, "/inbox", url.Values{"links": {"https://example.org/3\nhttps://example.org/3"}}, 303)
 	page = request(alex, "/?home=1&home=2&q=Chelsea", nil, 200).Body.String()
-	for _, want := range []string{"$5,600", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {
+	for _, want := range []string{"Left after rent / mo", "$5,600", "Inbox · 1", "$2700.00", "$16200.00", `action="/listings/1?home=1&amp;home=2&amp;q=Chelsea"`} {
 		if !strings.Contains(page, want) {
 			t.Errorf("missing %q", want)
 		}

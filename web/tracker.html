@@ -143,12 +143,14 @@
 <span class="area">{{.Neighborhood}}<small>{{.Beds}} beds · {{.Site}}</small>
 <small>{{if .Trips.Pending}}Check location or route{{else}}{{template "brand" $a.Name}} {{.Trips.First}} · {{template "brand" $b.Name}} {{.Trips.Second}}{{end}}</small></span>
 <span class="dates">{{if $.Sample}}{{.Available.Start}}<small>{{if .Available.End}}Until {{.Available.End}}{{else}}Confirm end date{{end}}</small>{{else}}{{shortDate .Available.Start}} – {{shortDate .Available.End}}<small>{{$.Stay.Fit .Available}}</small>{{end}}</span>
-<span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small></span>
+<span class="cost">{{money $cost}}<small>{{if gt $cost $.Budget}}Over budget{{else}}{{money (.Each $.Months)}} each{{end}}</small>
+{{if $.Stipend.MonthlyPay}}<small class="balance">{{money ($.Stipend.Left $.Months (.Each $.Months))}} left/mo</small>{{end}}</span>
 <span class="status">{{if .Action}}{{.Action}}{{else}}New{{end}}</span>
 </summary>
 <div class="expanded">
 <a class="source-link" href="{{.URL}}" rel="noreferrer" target="_blank">View listing on {{if eq .Site "liveohana.ai"}}Ohana{{else}}{{.Site}}{{end}} <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M1 11L11 1M2 1H11V10" stroke="currentColor" stroke-width="1.5" fill="none"/></svg></a>
 <div class="gallery" data-name="{{.Neighborhood}}" data-url="/{{if $.Sample}}examples{{else}}photos{{end}}/{{.ID}}"><span aria-live="polite">Loading photos…</span></div>
+{{if $.Stipend.MonthlyPay}}<p class="cash-detail">Monthly take-home {{money $.Stipend.MonthlyPay}} + stipend {{money ($.Stipend.Allocation $.Months)}} − your share {{money (.Each $.Months)}} = <strong>{{money ($.Stipend.Left $.Months (.Each $.Months))}} left/mo</strong></p>{{end}}
 {{if .Address}}<p>{{.Address}}</p>{{end}}
 {{if not .Trips.Pending}}
 <p>{{template "brand" $a.Name}} · {{.Trips.First}} · {{.Trips.First.Route}}<br>
