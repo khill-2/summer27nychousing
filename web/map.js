@@ -42,10 +42,10 @@ function draw(areas, pins) {
     let top=py;
     while (occupied.some(([a,b])=>Math.abs(px-a)<72*scale && Math.abs(top-b)<30*scale)) top-=31*scale;
     occupied.push([px,top]);
-    node(svg,"line",{x1:px,y1:py,x2:px,y2:top,stroke:"#153955","stroke-width":3});
+    node(svg,"line",{x1:px,y1:py,x2:px,y2:top,stroke:"#111","stroke-width":3});
     const link=node(svg,"a",{href:"#"+pin.card.id,transform:"translate("+px+","+top+") scale("+scale+")"});
     node(link,"title",{}).textContent=pin.card.dataset.name;
-    node(link,"rect",{x:-34,y:-13,width:68,height:26,rx:13});
+    node(link,"rect",{x:-34,y:-13,width:68,height:26,rx:2});
     node(link,"text",{y:4,"text-anchor":"middle"}).textContent=pin.card.dataset.cost.replace(/\.00$/,"");
   }
 }
