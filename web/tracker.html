@@ -58,7 +58,7 @@
 {{end}}
 <button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
-<details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}＋ Add listing{{end}}</summary>
+<details id="editor" {{if .Form}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}＋ Add listing{{end}}</summary>
 <form class="grid" method="post" action="{{.ListingURL .Editing}}">
 {{if .Editing}}<input type="hidden" name="revision" value="{{.Form.Get "revision"}}"><input type="hidden" name="action" value="Edit">{{end}}
 <label class="wide">Listing link<input type="url" required name="link" {{if .Editing}}readonly{{end}} placeholder="https://" value="{{.Form.Get "link"}}"></label>
@@ -84,6 +84,7 @@
 {{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 {{end}}</div>
 {{$f := .Filter}}
+{{if not .Sample}}{{template "daily" .}}{{end}}
 {{$a := index .Offices 0}}{{$b := index .Offices 1}}
 <details class="rules" id="commutes">
 <summary>Manhattan · 25 min each · Weekdays by 9 AM</summary>

@@ -1,0 +1,20 @@
+{{define "daily"}}
+<section class="daily">
+<strong>Daily search · Ohana</strong>
+{{with .Daily}}
+{{if .Failed}}<span>Check failed · {{.Attempt}}</span>{{end}}
+{{if .Success}}<span>{{if .Failed}}Last success · {{end}}{{.Success}} · {{.Checked}} checked{{if .Limited}} (partial){{end}} · {{.Added}} new</span>
+{{else if not .Failed}}<span>First check pending</span>{{end}}
+{{end}}
+{{if .Discoveries}}<p>Approximate pins and starting rents. Confirm the address, dates and utilities before saving.</p>{{end}}
+{{range .Discoveries}}
+<article class="discovery" id="lead-{{.ID}}" data-name="{{or .Note .Neighborhood "Ohana"}}" data-lat="{{.Lat}}" data-lng="{{.Lng}}" data-cost="~{{money .Rent}}" data-times="~{{.Trips.First}} / ~{{.Trips.Second}}">
+<a href="{{.URL}}" target="_blank" rel="noreferrer">{{or .Note .Neighborhood "View on Ohana"}} ↗</a>
+<span>{{.Beds}} beds · From {{money .Rent}}/mo · {{$.Stay.Fit .Available}}</span>
+<span>{{(index $.Offices 0).Name}} ~{{.Trips.First}} · {{(index $.Offices 1).Name}} ~{{.Trips.Second}}</span>
+<a href="/?lead={{.ID}}#editor">Check address</a>
+<form method="post" action="/inbox"><button name="dismiss" value="{{.ID}}">Dismiss</button></form>
+</article>
+{{end}}
+</section>
+{{end}}

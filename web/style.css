@@ -109,3 +109,8 @@ span.settings {font:14px var(--mono);color:var(--muted)}
 .rules p {font:14px/1.5 Arial,sans-serif;max-width:70ch;margin:6px 0}
 .rules summary::after {content:" +"}
 .rules[open] summary::after {content:" −"}
+.daily {border-block:1px solid var(--rule);margin-bottom:14px;padding:12px 0;font-size:14px}
+.daily>span {font:13px var(--mono);color:var(--muted);margin-left:10px}
+.discovery {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0}
+.discovery>a:first-child {flex:1 1 180px;font-weight:bold}
+@media(max-width:680px){.daily>span {display:block;margin:4px 0}}
