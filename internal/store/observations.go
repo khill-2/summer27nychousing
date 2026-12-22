@@ -38,7 +38,14 @@ func observe(ctx context.Context, tx *sql.Tx, h discovery.Hit) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	_, err = tx.ExecContext(ctx, `UPDATE candidates SET payload=$1,snapshot=$2,seen_at=$3 WHERE site=$4 AND source_id=$5 AND dismissed=0`, c.URL, string(raw), now, c.Site, c.SiteListingID)
+	// A pre-upgrade dismissal or a manually queued link may have no price.
+	// Establish its first observed baseline without reopening it.
+	_, err = tx.ExecContext(ctx, `UPDATE candidates SET
+ payload=CASE WHEN dismissed=0 THEN $1 ELSE payload END,
+ snapshot=CASE WHEN dismissed=0 THEN $2 ELSE snapshot END,
+ seen_at=CASE WHEN dismissed=0 THEN $3 ELSE seen_at END,
+ dismissed_rent=CASE WHEN dismissed=1 THEN COALESCE(dismissed_rent,$4) ELSE NULL END
+ WHERE site=$5 AND source_id=$6`, c.URL, string(raw), now, c.Rent, c.Site, c.SiteListingID)
 	return int(n), err
 }
 
