@@ -77,3 +77,20 @@ func candidate(f url.Values) (listing.Candidate, error) {
 	}
 	return c, nil
 }
+
+func editValues(l listing.Listing) url.Values {
+	f := url.Values{
+		"revision": {strconv.FormatInt(l.Revision, 10)},
+		"link":     {l.URL}, "address": {l.Address}, "neighborhood": {l.Neighborhood},
+		"beds": {strconv.Itoa(l.Beds)}, "note": {l.Note},
+		"start": {l.Available.Start}, "end": {l.Available.End},
+		"rent": {l.Rent.String()[1:]}, "utilities": {l.Utilities.String()[1:]},
+		"fees": {l.Fees.String()[1:]}, "cleaning": {l.Cleaning.String()[1:]},
+	}
+	if l.Lat != 0 {
+		f.Set("located", l.Address)
+		f.Set("lat", strconv.FormatFloat(l.Lat, 'f', -1, 64))
+		f.Set("lng", strconv.FormatFloat(l.Lng, 'f', -1, 64))
+	}
+	return f
+}

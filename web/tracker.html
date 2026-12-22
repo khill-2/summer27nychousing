@@ -35,9 +35,10 @@
 <label>Monthly budget ($)<input name="budget" required inputmode="decimal" value="{{slice .Budget.String 1}}"></label>
 <button class="primary">Save for both</button></form></details>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
-<details {{if or .Form (not .Total)}}open{{end}}><summary>Quick add</summary>
-<form class="grid" method="post" action="/listings">
-<label class="wide">Listing link<input type="url" required name="link" placeholder="https://" value="{{.Form.Get "link"}}"></label>
+<details id="editor" {{if or .Form (not .Total)}}open{{end}}><summary>{{if .Editing}}Edit listing{{else}}Quick add{{end}}</summary>
+<form class="grid" method="post" action="/listings{{if .Editing}}/{{.Editing}}?{{.Filter.Encode}}{{end}}">
+{{if .Editing}}<input type="hidden" name="revision" value="{{.Form.Get "revision"}}"><input type="hidden" name="action" value="Edit">{{end}}
+<label class="wide">Listing link<input type="url" required name="link" {{if .Editing}}readonly{{end}} placeholder="https://" value="{{.Form.Get "link"}}"></label>
 <div class="wide">
 <label>Street address (optional)<input name="address" value="{{.Form.Get "address"}}"></label>
 <input type="hidden" name="located" value="{{.Form.Get "located"}}">
@@ -54,7 +55,10 @@
 <label>One-time fees ($)<input inputmode="decimal" name="fees" placeholder="0" value="{{.Form.Get "fees"}}"></label>
 <label>Cleaning ($)<input inputmode="decimal" name="cleaning" placeholder="0" value="{{.Form.Get "cleaning"}}"></label>
 <label class="wide">Note<input name="note" value="{{.Form.Get "note"}}"></label>
-<button class="primary">Add listing</button></form></details>
+<button class="primary">{{if .Editing}}Save changes{{else}}Add listing{{end}}</button>
+{{if .Editing}}<a href="/?{{.Filter.Encode}}">Cancel</a>{{end}}</form>
+{{if .Quotes}}<h3>Price history</h3>
+{{range .Quotes}}<p>{{.Date}} UTC · {{.Actor}} · {{.Monthly $.Months}} / mo ({{.Rent}} rent, {{.Utilities}} utilities, {{.Fees}} fees, {{.Cleaning}} cleaning)</p>{{end}}{{end}}</details>
 {{$f := .Filter}}
 <form class="filters" action="/">
 <input name="q" aria-label="Search" placeholder="Neighborhood, source or note" value="{{$f.Get "q"}}">
@@ -93,7 +97,8 @@
 <button name="action" value="Contacted">Contacted</button>
 <button name="action" value="Pass">Pass</button>
 <button name="action" value="Gone">Gone</button>{{end}}
-{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
+{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}
+<a href="/?{{$.Filter.Encode}}&amp;edit={{.ID}}#editor">Edit &amp; history</a></form>
 </article>
 {{else}}<p>{{if .Total}}No matches. <a href="/">Clear filters</a>{{else}}Save your first listing above to compare costs and dates.{{end}}</p>{{end}}
 </section></div></main>{{end}}

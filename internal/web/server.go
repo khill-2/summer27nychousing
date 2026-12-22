@@ -28,6 +28,8 @@ type view struct {
 	Form, Filter url.Values
 	Total        int
 	Rows         []listing.Listing
+	Editing      int64
+	Quotes       []store.Quote
 }
 
 func age(added time.Time) string {
@@ -123,6 +125,24 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	v.Filter = r.URL.Query()
+	if raw := v.Filter.Get("edit"); raw != "" {
+		v.Filter.Del("edit")
+		for _, l := range rows {
+			if strconv.FormatInt(l.ID, 10) == raw {
+				v.Editing = l.ID
+				v.Form = editValues(l)
+				v.Quotes, err = s.db.History(r.Context(), l.ID)
+				if err != nil {
+					failure(w, err)
+					return
+				}
+				break
+			}
+		}
+	}
+	if status == 422 && r.PostForm.Get("action") == "Edit" {
+		v.Editing, _ = strconv.ParseInt(r.PathValue("id"), 10, 64)
+	}
 	v.Total = len(rows)
 	v.Rows = search(rows, v.Filter, v.Settings)
 	s.render(w, status, v)
@@ -138,6 +158,13 @@ func (s *server) change(r *http.Request, user string) error {
 		rev, e2 := strconv.ParseInt(r.PostForm.Get("revision"), 10, 64)
 		if e1 != nil || e2 != nil {
 			return store.ErrConflict
+		}
+		if r.PostForm.Get("action") == "Edit" {
+			c, err := candidate(r.PostForm)
+			if err != nil {
+				return err
+			}
+			return s.db.Update(r.Context(), id, rev, c, user)
 		}
 		return s.db.Act(r.Context(), id, rev, user, r.PostForm.Get("action"))
 	}
