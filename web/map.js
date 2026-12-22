@@ -57,7 +57,7 @@ function draw(visible,selected) {
   const occupied = [];
   for (const p of visible) {
     const office = offices.includes(p);
-    const logo = p.card.querySelector(".brand-icon");
+    const logo = p.card.querySelector(":scope > .brand-icon");
     const w = Math.min(146,Math.max(72,labelOf(p).length*8+(logo?44:24)));
     const left = Math.max(w/2+2,Math.min(width-w/2-2,px(p)));
     let top = py(p)-20;
@@ -164,7 +164,7 @@ function streetToggle(pins) {
         positions.set(key,n+1);
         const marker=document.createElement("button");
         marker.textContent=p.card.dataset.office || p.card.dataset.cost;
-        const logo=p.card.querySelector(".brand-icon");
+        const logo=p.card.querySelector(":scope > .brand-icon");
         if (logo) marker.prepend(logo.cloneNode());
         marker.title=marker.textContent+" · "+(p.card.dataset.name || "Office");
         marker.onclick=()=>selectHome(p);
