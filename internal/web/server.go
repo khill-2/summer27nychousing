@@ -65,6 +65,11 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	}
 	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
 	mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
+		if !a.allowLogin(r, time.Now()) {
+			w.Header().Set("Retry-After", "60")
+			s.render(w, http.StatusTooManyRequests, view{Error: "Too many sign-in attempts. Try again in a minute."})
+			return
+		}
 		if !a.login(w, r) {
 			s.render(w, 401, view{Error: "Incorrect username or password."})
 			return
@@ -81,6 +86,7 @@ func New(db *store.Store, settings listing.Settings, users map[string]string, se
 	protected := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; connect-src 'self' https://geosearch.planninglabs.nyc https://tile.openstreetmap.org; img-src 'self' data: blob: https://tile.openstreetmap.org; worker-src 'self' blob:; script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.css; frame-ancestors 'none'; form-action 'self'; base-uri 'none'")
 		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
 		limit := int64(32 << 10)
