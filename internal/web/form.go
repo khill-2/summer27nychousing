@@ -1,0 +1,71 @@
+package web
+
+import (
+	"errors"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
+
+	"summer27nychousing/internal/listing"
+)
+
+var dollars = regexp.MustCompile(`^[0-9]{1,7}(\.[0-9]{1,2})?$`)
+
+func amount(value string) (listing.Cents, error) {
+	if value == "" {
+		return 0, nil
+	}
+	if !dollars.MatchString(value) {
+		return 0, errors.New("Enter dollar amounts with up to two decimal places.")
+	}
+	whole, fraction, _ := strings.Cut(value, ".")
+	n, err := strconv.ParseInt(whole+(fraction + "00")[:2], 10, 64)
+	return listing.Cents(n), err
+}
+
+func candidate(f url.Values) (listing.Candidate, error) {
+	var c listing.Candidate
+	u, err := url.Parse(strings.TrimSpace(f.Get("link")))
+	if err != nil || u.Hostname() == "" || u.User != nil || (u.Scheme != "https" && u.Scheme != "http") {
+		return c, errors.New("Enter a valid HTTP or HTTPS listing link.")
+	}
+	c.URL = u.String()
+	c.Site = strings.TrimPrefix(strings.ToLower(u.Host), "www.")
+	q := u.Query()
+	for k := range q {
+		if strings.HasPrefix(k, "utm_") || k == "fbclid" || k == "gclid" {
+			q.Del(k)
+		}
+	}
+	c.SiteListingID = strings.TrimRight(u.EscapedPath(), "/")
+	if query := q.Encode(); query != "" {
+		c.SiteListingID += "?" + query
+	}
+	if c.Site == "airbnb.com" && strings.HasPrefix(u.Path, "/rooms/") {
+		c.SiteListingID = strings.Split(strings.TrimPrefix(u.Path, "/rooms/"), "/")[0]
+	}
+	if c.SiteListingID == "" {
+		return c, errors.New("Use a specific listing link.")
+	}
+	c.Neighborhood = strings.TrimSpace(f.Get("neighborhood"))
+	c.Note = strings.TrimSpace(f.Get("note"))
+	c.Beds, err = strconv.Atoi(f.Get("beds"))
+	if err != nil || c.Beds < 0 || c.Beds > 99 || c.Neighborhood == "" {
+		return c, errors.New("Enter a neighborhood and 0–99 bedrooms.")
+	}
+	c.Available = listing.Window{Start: f.Get("start"), End: f.Get("end")}
+	if c.Available.Nights() == 0 {
+		return c, errors.New("Check-out must follow check-in.")
+	}
+	for key, dest := range map[string]*listing.Cents{"rent": &c.Rent, "fees": &c.Fees, "cleaning": &c.Cleaning, "utilities": &c.Utilities} {
+		*dest, err = amount(f.Get(key))
+		if err != nil {
+			return c, err
+		}
+	}
+	if c.Rent == 0 {
+		return c, errors.New("Rent must be positive.")
+	}
+	return c, nil
+}
