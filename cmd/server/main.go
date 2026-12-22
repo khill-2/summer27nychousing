@@ -1,0 +1,46 @@
+// Command server is the production entry point detected by Vercel's Go preset.
+package main
+
+import (
+	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"time"
+
+	"summer27nychousing/internal/listing"
+	"summer27nychousing/internal/store"
+	"summer27nychousing/internal/web"
+)
+
+func main() {
+	if err := run(); err != nil {
+		slog.Error("server stopped", "error", err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
+	port := os.Getenv("PORT")
+	uri := os.Getenv("DATABASE_URL")
+	if port == "" || uri == "" {
+		return errors.New("PORT and DATABASE_URL are required")
+	}
+	db, err := store.OpenPostgres(uri)
+	if err != nil {
+		// Driver errors may contain the connection string.
+		return errors.New("cannot initialize PostgreSQL")
+	}
+	defer db.Close()
+	users := map[string]string{
+		os.Getenv("USER_ONE"): os.Getenv("HASH_ONE"),
+		os.Getenv("USER_TWO"): os.Getenv("HASH_TWO"),
+	}
+	handler, err := web.New(db, listing.Summer(), users, true)
+	if err != nil {
+		return err
+	}
+	srv := http.Server{Addr: ":" + port, Handler: handler, ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout: 15 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: time.Minute}
+	return srv.ListenAndServe()
+}

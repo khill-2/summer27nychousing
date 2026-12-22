@@ -5,3 +5,6 @@
 *.eml
 *.mbox
 sample-emails/
+
+.vercel/
+.env.*

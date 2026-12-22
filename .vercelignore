@@ -1,0 +1,9 @@
+.env*
+*.db
+*.db-*
+*.eml
+*.mbox
+sample-emails/
+bin/
+.git/
+.github/
