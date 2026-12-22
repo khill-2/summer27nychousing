@@ -9,12 +9,24 @@ import (
 
 func digest(token string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(token))) }
 
-func (s *Store) StartSession(ctx context.Context, old, token, user string, expires time.Time) error {
+func (s *Store) StartSession(ctx context.Context, old, token, user, verifiedHash string, expires time.Time) error {
 	tx, err := s.db.BeginTx(ctx, nil)
 	if err != nil {
 		return err
 	}
 	defer tx.Rollback()
+	// Serialize with a password change between the bcrypt check and session creation.
+	result, err := tx.ExecContext(ctx, "UPDATE accounts SET password_hash=password_hash WHERE username=$1 AND password_hash=$2", user, verifiedHash)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return ErrStaleCredential
+	}
 	if _, err = tx.ExecContext(ctx, "DELETE FROM sessions WHERE expires <= $1 OR digest=$2", time.Now().Unix(), digest(old)); err != nil {
 		return err
 	}

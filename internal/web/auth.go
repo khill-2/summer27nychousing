@@ -45,6 +45,12 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request) bool {
 	hash, ok := a.users[name]
 	if !ok {
 		hash = a.fallback
+	} else {
+		var err error
+		hash, err = a.db.Credentials(r.Context(), name, hash)
+		if err != nil {
+			return false
+		}
 	}
 	password := r.PostFormValue("password")
 	if len(password) > 72 || bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) != nil || !ok {
@@ -56,7 +62,7 @@ func (a *auth) login(w http.ResponseWriter, r *http.Request) bool {
 	}
 	token := rand.Text()
 	expires := time.Now().Add(12 * time.Hour)
-	if err := a.db.StartSession(r.Context(), previous, token, name, expires); err != nil {
+	if err := a.db.StartSession(r.Context(), previous, token, name, hash, expires); err != nil {
 		return false
 	}
 	http.SetCookie(w, a.cookie(token, expires))
