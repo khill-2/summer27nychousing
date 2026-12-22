@@ -124,6 +124,7 @@ func (v *view) dailyHomes() {
 		key := [2]string{hit.Home.Site, hit.Home.SiteListingID}
 		if id := pending[key]; id != 0 {
 			h := listing.Listing{Candidate: hit.Home, ID: id, Status: listing.Active}
+			h.FromPrice = hit.FromPrice
 			h.Note = hit.Title
 			h.PhotoURLs = hit.PhotoURLs
 			homes = append(homes, h)

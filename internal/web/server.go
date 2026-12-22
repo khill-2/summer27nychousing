@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"summer27nychousing/internal/demo"
+	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
 	"summer27nychousing/internal/store"
 	assets "summer27nychousing/web"
@@ -26,7 +27,12 @@ type server struct {
 	settings listing.Settings
 	page     *template.Template
 }
+type priceAlert struct {
+	Saved listing.Listing
+	Offer discovery.Hit
+}
 type view struct {
+	Drops            []priceAlert
 	Guest            bool
 	Stipend          Stipend
 	Account, Changed bool
@@ -211,6 +217,9 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		for _, h := range v.Daily.Hits {
 			if l.Site == h.Home.Site && l.SiteListingID == h.Home.SiteListingID {
 				rows[i].PhotoURLs = h.PhotoURLs
+				if !v.Daily.Stale(l.Site) && l.Status != listing.Gone && h.Home.Rent > 0 && l.Rent-h.Home.Rent >= discovery.DropThreshold {
+					v.Drops = append(v.Drops, priceAlert{l, h})
+				}
 				break
 			}
 		}
@@ -220,19 +229,16 @@ func (s *server) listings(w http.ResponseWriter, r *http.Request) {
 		for _, lead := range v.Leads {
 			if strconv.FormatInt(lead.ID, 10) == raw {
 				v.Form = url.Values{"link": {lead.URL}}
-				for _, h := range v.Daily.Hits {
-					if h.Home.Site == lead.Site && h.Home.SiteListingID == lead.SourceID {
-						v.Form.Set("link", h.Home.URL)
-						v.Form.Set("address", h.Home.Address)
-						v.Form.Set("rent", h.Home.Rent.String()[1:])
-						v.Form.Set("beds", strconv.Itoa(h.Home.Beds))
-						v.Form.Set("neighborhood", h.Home.Neighborhood)
-						v.Form.Set("start", max(h.Home.Available.Start, v.Stay.Start))
-						if h.Home.Site == "junehomes.com" {
-							v.Form.Set("end", "")
-						} else {
-							v.Form.Set("end", min(h.Home.Available.End, v.Stay.End))
-						}
+				if h := lead.Snapshot; h != nil {
+					v.Form.Set("address", h.Home.Address)
+					v.Form.Set("rent", h.Home.Rent.String()[1:])
+					v.Form.Set("beds", strconv.Itoa(h.Home.Beds))
+					v.Form.Set("neighborhood", h.Home.Neighborhood)
+					v.Form.Set("start", max(h.Home.Available.Start, v.Stay.Start))
+					if h.Home.Site == "junehomes.com" {
+						v.Form.Set("end", "")
+					} else {
+						v.Form.Set("end", min(h.Home.Available.End, v.Stay.End))
 					}
 				}
 				break

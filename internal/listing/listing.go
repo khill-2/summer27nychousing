@@ -25,6 +25,7 @@ type Candidate struct {
 	Beds                        int
 }
 type Listing struct {
+	FromPrice bool
 	PhotoURLs []string
 	Trips     Journeys
 	Candidate

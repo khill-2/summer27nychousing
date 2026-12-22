@@ -62,6 +62,38 @@ func TestDailyDashboard(t *testing.T) {
 			t.Fatalf("dashboard mismatch %+v %d", test, w.Code)
 		}
 	}
+	ctx := t.Context()
+	d.Failed = false
+	d.Sources = []discovery.SourceStatus{{Name: "Ohana", Site: c.Site}}
+	d.Hits[0].FromPrice = true
+	if _, err = db.SaveDaily(ctx, d); err != nil {
+		t.Fatal(err)
+	}
+	check := func(path string, want string) {
+		t.Helper()
+		req := httptest.NewRequest("GET", path, nil)
+		req.AddCookie(cookie)
+		out := httptest.NewRecorder()
+		h.ServeHTTP(out, req)
+		if out.Code != 200 || !strings.Contains(out.Body.String(), want) {
+			t.Fatalf("missing %q on %s, code %d", want, path, out.Code)
+		}
+	}
+	check("/", "From $4,200")
+	if _, err = db.SaveDaily(ctx, report{}); err != nil {
+		t.Fatal(err)
+	}
+	check("/?lead=1", `name="rent" value="4200.00"`)
+	c.Rent = 440000
+	if err = db.Add(ctx, c, "Alex"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.SaveDaily(ctx, d); err != nil {
+		t.Fatal(err)
+	}
+	check("/", "Lower advertised rent")
+	check("/", "Saved $4,400")
+
 }
 
 func TestPartialSearchAndReplay(t *testing.T) {

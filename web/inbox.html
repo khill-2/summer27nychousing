@@ -12,9 +12,11 @@
 <button name="operation" value="revoke">Revoke key</button>
 </form></details>
 {{range .Leads}}
-<div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{.URL}}</a>
+<div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{if .Snapshot}}{{or .Snapshot.Title .URL}}{{else}}{{.URL}}{{end}}</a>
+{{if .Snapshot}}<span>{{if .Snapshot.FromPrice}}From {{end}}{{money .Snapshot.Home.Rent}}/mo{{if and .Previous (ne .Previous .Snapshot.Home.Rent)}} · Was {{money .Previous}}{{end}} · Last seen {{.Seen}} UTC</span>{{end}}
 <span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>
 <form method="post" action="/inbox"><button name="dismiss" value="{{.ID}}">Dismiss</button></form></div>
+{{with .Snapshot}}{{if .PhotoURLs}}<details><summary>Last seen photos</summary><div class="gallery" data-name="{{.Title}}"><span>Loading photos…</span>{{range .PhotoURLs}}<img data-src="{{.}}" alt="">{{end}}</div></details>{{end}}{{end}}
 {{end}}
 </details>
 {{end}}
