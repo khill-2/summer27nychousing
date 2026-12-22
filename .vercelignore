@@ -5,5 +5,4 @@
 *.mbox
 sample-emails/
 bin/
-.git/
 .github/
