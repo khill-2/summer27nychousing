@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Summer 27 · NYC Housing</title>
+<link rel="stylesheet" href="/style.css">
+<header><nav><strong><b>27</b> Summer in NYC</strong>
+{{if .User}}<form method="post" action="/logout">{{.User}} <button>Sign out</button></form>{{end}}</nav></header>
+{{if not .User}}
+<main class="login">
+<section class="art">
+<svg viewBox="0 0 400 300" aria-hidden="true">
+<circle cx="260" cy="124" r="91" fill="#ffaf61"/>
+<path fill="#469a90" d="M0 300V161h32v-19h38v55h34V88h10V70h17v18h10v135h28v-80h57v67h58v-56h36v30h42v-68h38v184"/>
+<path fill="#153955" d="M0 300v-94h45v-23h45v83h51v-79h29v-66h10V99h6l4-57 4 57h6v22h10v66h19v52h53v-39h68v61h50v39"/>
+<path stroke="#fff0c6" stroke-width="5" stroke-dasharray="7 8" d="M22 223h48m-48 16h48m230-21h40m-40 15h40M182 139v71m15-71v71"/>
+</svg></section>
+<section><small>NYC HOUSING TRACKER</small><h1>Welcome back</h1>
+{{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+<form method="post" action="/login">
+<label>Username<input required autocomplete="username" name="user"></label>
+<label>Password<input required type="password" autocomplete="current-password" name="password"></label>
+<button class="primary">Sign in</button></form></section></main>
+{{else}}
+<main>
+<small>SUMMER 2027 · NEW YORK CITY</small>
+<h1>Apartment search</h1>
+<p>{{.Stay.Start}} → {{.Stay.End}} &nbsp; · &nbsp; {{.Bedrooms}} bedrooms &nbsp; · &nbsp; {{.Budget}} monthly budget</p>
+{{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+<details {{if or .Form (not .Rows)}}open{{end}}><summary>Quick add</summary>
+<form class="grid" method="post" action="/listings">
+<label class="wide">Listing link<input type="url" required name="link" placeholder="https://" value="{{.Form.Get "link"}}"></label>
+<label>Neighborhood<input required name="neighborhood" value="{{.Form.Get "neighborhood"}}"></label>
+<label>Bedrooms<input type="number" min="0" max="99" required name="beds" value="{{or (.Form.Get "beds") .Bedrooms}}"></label>
+<label>Check-in<input type="date" required name="start" value="{{or (.Form.Get "start") .Stay.Start}}"></label>
+<label>Check-out<input type="date" required name="end" value="{{or (.Form.Get "end") .Stay.End}}"></label>
+<label>Rent / month ($)<input inputmode="decimal" required name="rent" value="{{.Form.Get "rent"}}"></label>
+<label>Utilities / month ($)<input inputmode="decimal" name="utilities" placeholder="0" value="{{.Form.Get "utilities"}}"></label>
+<label>One-time fees ($)<input inputmode="decimal" name="fees" placeholder="0" value="{{.Form.Get "fees"}}"></label>
+<label>Cleaning ($)<input inputmode="decimal" name="cleaning" placeholder="0" value="{{.Form.Get "cleaning"}}"></label>
+<label class="wide">Note<input name="note" value="{{.Form.Get "note"}}"></label>
+<button class="primary">Add listing</button></form></details>
+<h2>Listings · {{len .Rows}}</h2>
+{{range .Rows}}
+<article>
+<div class="line"><h2><a href="{{.URL}}" rel="noreferrer">{{.Neighborhood}} ↗</a></h2>
+{{$cost := .Monthly $.Months}}<strong {{if gt $cost $.Budget}}class="over"{{end}}>{{$cost}} / mo all-in</strong></div>
+<p>{{.Beds}} bedrooms · {{.Available.Start}} → {{.Available.End}} · <em>{{$.Stay.Fit .Available}}</em></p>
+{{if .Note}}<p>{{.Note}}</p>{{end}}
+<p>{{.Site}} · Added by {{.AddedBy}} {{age .Added}} {{if .Action}} · <strong>{{.Action}} by {{.Actor}}</strong>{{end}}</p>
+<form method="post" action="/listings/{{.ID}}">
+<input type="hidden" name="revision" value="{{.Revision}}">
+{{if eq .Status "active"}}<button name="action" value="Shortlist">Shortlist</button>
+<button name="action" value="Contacted">Contacted</button>
+<button name="action" value="Pass">Pass</button>
+<button name="action" value="Gone">Gone</button>{{end}}
+{{if .Action}}<button name="action" value="Undo">Undo</button>{{end}}</form>
+</article>
+{{else}}<p>Save your first listing above to compare costs and dates.</p>{{end}}
+</main>{{end}}
+</html>

@@ -1,0 +1,40 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f6f6ef;color:#153955;font:16px/1.5 system-ui,sans-serif}
+header {border-bottom:1px solid #d5dfde;background:white}
+nav,main {width:min(980px,92%);margin:auto}
+nav,.line {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+nav {min-height:74px}
+nav strong {font-size:19px;letter-spacing:-.6px}
+b {display:inline-block;border-radius:50%;background:#ffae64;padding:5px 9px;margin-right:6px}
+main {padding:46px 0}
+h1 {font: bold clamp(32px,5vw,46px) Georgia;margin:8px 0;letter-spacing:-1.4px}
+h2 {font-size:21px;margin:30px 0 12px}
+.line h2 {margin:0}
+small,em,a {color:#06685f}
+small {letter-spacing:2px;font-weight:700}
+p {margin:10px 0 18px;color:#496070;overflow-wrap:anywhere}
+article,details,.login {border:1px solid #d3dedd;background:white;border-radius:15px;padding:22px;margin-bottom:16px}
+summary,button {cursor:pointer;font-weight:650}
+.grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:18px;align-items:end}
+.wide {grid-column:1/-1}
+label {display:block;font-size:14px;font-weight:600}
+input,button {border:1px solid #b8cbcc;border-radius:8px;font-size:16px;padding:10px 13px;background:white;color:inherit}
+input {display:block;width:100%;margin-top:5px;min-height:44px}
+button {font-size:14px;margin:3px 0}
+button:hover {background:#e1f3eb}
+.primary {background:#07675f;color:white;min-height:44px}
+.primary:hover {background:#153955}
+.login {margin:10vh auto;display:grid;grid-template-columns:1fr 1fr;max-width:840px;padding:0;overflow:hidden}
+.art {background:#a6dfd8;display:flex;align-items:end}
+svg {width:100%}
+.login section+section {padding:40px}
+.login label,.login button {margin-top:20px;width:100%}
+.over,[role=alert] {color:#a53616}
+@media(max-width:720px) {
+.grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.login {display:block;margin:4vh auto;max-width:420px}
+.art {height:170px}
+.login section+section {padding:25px}
+nav {padding:12px 0}
+article,details {padding:16px}
+}
