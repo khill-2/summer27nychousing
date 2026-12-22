@@ -7,14 +7,24 @@ Production Vercel Cron calls GET /api/cron/daily at 12:00 UTC daily
 CRON_SECRET as a random secret of at least 32 characters in production.
 Vercel sends it as a bearer token. The job has no mailbox or email dependency.
 
-The server calls [Ohana's public search](https://liveohana.ai/claude) with a
-fixed FiDi to Midtown search area (through roughly 59th Street), stay dates, whole-home preference, minimum
-bedrooms and maximum monthly price. It reads up to five pages of 24 homes
-within 22 seconds. A partial search is labeled. Failed searches preserve
-the previous results. A zero-result search is a successful check.
+The job runs these searches concurrently with a 20-second search deadline.
 
-Manhattan boundary, date gap (up to 14 nights) and both commute
-checks run locally. Ohana deliberately offsets locations. Published rents
+- [Ohana MCP](https://liveohana.ai/claude) searches up to five pages of 24 whole homes with stay dates, bedroom minimum, price cap and geographic bounds.
+- [Landing public API](https://www.hellolanding.com/api/public/tools) searches up to three pages of 40 New York metro homes using stay dates, bedrooms and monthly budget. The tracker excludes homes outside Manhattan.
+- [June Homes](https://junehomes.com/llms.txt) publishes apartment offers as structured data on its Manhattan search pages. The tracker reads up to five pages and checks earliest move-in. Checkout and final pricing require confirmation. These results are hidden when filtering by date fit.
+
+Each source shows its own counts and last successful check. Failed searches
+retain prior leads with a warning. Repeated checks do not re-add dismissed links.
+
+Airbnb, Facebook Marketplace and Furnished Finder require manual searches
+until authorized inventory access is available. Use the dashboard shortcuts
+and paste direct listing links or messages containing full links in Inbox.
+No login cookies or provider credentials are required by the tracker.
+
+The server screens for FiDi through Midtown (roughly 59th Street), up to
+14 uncovered nights, and estimated weekday 9 AM commutes of at most
+25 minutes to Datadog and 20 minutes to Citi. Office coordinates stay local.
+Ohana deliberately offsets locations. Published rents
 include the platform fee and can exclude utilities or vary by month. Review
 the exact dates, costs and street address before saving a lead. Estimates can
 miss homes near a boundary. The job never contacts a host or makes a booking.
@@ -23,7 +33,7 @@ The dashboard shows current pending results and a timestamp. Older links
 remain in Inbox. Dismissal suppresses replay by normalized source identity.
 Saved homes keep their manually entered terms. The map follows filtered
 results. Focus a price pin to compare its two estimates. Dotted lines show
-connections only. Use Street map to pan and zoom.
+connections only. Drag or zoom either map. Fit restores the overview.
 
 ## Optional action for a custom agent
 

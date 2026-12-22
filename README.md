@@ -62,7 +62,7 @@ account. Do not reuse usernames when inviting a different person.
 
 - Filter by budget, bedrooms, coverage, stage or keyword. Use Compare on multiple
   cards for total, monthly and per-person costs. Edit & history tracks price changes.
-- [Daily checks](docs/daily-checks.md) query Ohana directly and display
+- [Daily checks](docs/daily-checks.md) check Ohana, Landing and June Homes and display
   approximate leads on the dashboard. Set CRON_SECRET for production.
   Inbox accepts direct links and offers an optional write-only agent action.
 - The overview uses approximate [NYC Planning NTA boundaries](https://data.cityofnewyork.us/d/9nt8-h7nd).
@@ -123,9 +123,9 @@ Public examples are a dated snapshot from Ohana's public listings. Their
 starting rents exclude utilities. They use approximate destinations and
 stay separate from the private search. Example links may expire.
 
-Expanding a saved listing requests photo metadata from a supported public
-listing page. Images load from the original provider without a referrer,
+Saved homes reuse current discovery photos. Ohana can also load public
+listing metadata on expansion. Images load from the original provider without a referrer,
 so the image host can see the browser's IP. When previews are unavailable,
-use the source button. Daily Ohana discoveries use supplied photo links.
+use the source button. Daily discoveries use supplied photo links.
 The office icons are from [Citi](https://www.citigroup.com/global/citigroup-ui/akpublic/images/gpa_favicon.ico)
 and [Datadog](https://www.datadoghq.com/favicon.ico).
