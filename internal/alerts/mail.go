@@ -28,7 +28,8 @@ var sites = map[string][]string{
 	"furnishedfinder.com": {"/property/"},
 }
 
-func direct(raw string) string {
+// Direct strips tracking data and rejects unsupported listing URLs.
+func Direct(raw string) string {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil {
 		return ""
@@ -56,7 +57,7 @@ func Extract(r io.Reader) ([]string, error) {
 	seen := map[string]bool{}
 	var links []string
 	add := func(raw string) {
-		if link := direct(raw); link != "" && !seen[link] && len(links) < 50 {
+		if link := Direct(raw); link != "" && !seen[link] && len(links) < 50 {
 			seen[link] = true
 			links = append(links, link)
 		}
