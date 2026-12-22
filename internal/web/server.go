@@ -25,9 +25,10 @@ type server struct {
 	page     *template.Template
 }
 type view struct {
-	Sample  bool
-	Leads   []store.Lead
-	Compare []listing.Listing
+	Account, Changed bool
+	Sample           bool
+	Leads            []store.Lead
+	Compare          []listing.Listing
 	listing.Settings
 	User, Error  string
 	Form, Filter url.Values
@@ -69,7 +70,11 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
 	if !sample {
-		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) { s.render(w, 200, view{}) })
+		mux.HandleFunc("GET /password", s.password)
+		mux.HandleFunc("POST /password", s.password)
+		mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
+			s.render(w, 200, view{Changed: r.URL.Query().Get("changed") == "1"})
+		})
 		mux.HandleFunc("POST /login", func(w http.ResponseWriter, r *http.Request) {
 			if !a.allowLogin(r, time.Now()) {
 				w.Header().Set("Retry-After", "60")

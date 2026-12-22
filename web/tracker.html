@@ -5,11 +5,26 @@
 <title>Summer 27 · NYC Housing</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/style.css">
-{{if not .User}}
+{{if .Account}}
+<main class="login">
+<section>
+<h1>Account</h1><p>{{.User}}</p>
+{{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+<form action="/password" method="post">
+<input type="hidden" autocomplete="username" name="username" value="{{.User}}">
+<label>Current password<input type="password" name="current" autocomplete="current-password" required></label>
+<label>New password<input type="password" name="next" minlength="12" autocomplete="new-password" required></label>
+<label>Repeat new password<input type="password" name="confirm" minlength="12" autocomplete="new-password" required></label>
+<p>Use 12 or more characters, up to 72 bytes. Saving signs you out on all devices.</p>
+<button class="primary">Change password</button>
+<a href="/">Cancel</a>
+</form></section></main>
+{{else if not .User}}
 <main class="login">
 {{template "skyline"}}
 <section><h1>NYC ’27</h1><p>Summer housing</p>
 {{if .Error}}<p role="alert">{{.Error}}</p>{{end}}
+{{if .Changed}}<p>Password updated. Sign in again.</p>{{end}}
 <form method="post" action="/login">
 <label>Username<input required autocomplete="username" name="user"></label>
 <label>Password<input required type="password" autocomplete="current-password" name="password"></label>
@@ -17,7 +32,7 @@
 {{else}}
 <header>
 <nav><a class="brand" href="/">NYC ’27</a><span>Summer housing</span>
-{{if .Sample}}<span class="sample">Read-only demo</span>{{else}}<form method="post" action="/logout">{{.User}} <button>Sign out</button></form>{{end}}</nav>
+{{if .Sample}}<span class="sample">Read-only demo</span>{{else}}<form method="post" action="/logout"><a href="/password" title="Change password">{{.User}}</a> <button>Sign out</button></form>{{end}}</nav>
 {{template "skyline"}}
 </header>
 <main class="dashboard">
