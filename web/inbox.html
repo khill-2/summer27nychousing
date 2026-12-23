@@ -2,11 +2,11 @@
 <details id="inbox" {{if .Filter.Has "inbox"}}open{{end}}>
 <summary>Inbox · {{len .Leads}}</summary>
 <script defer src="/inbox.js"></script>
-<details id="airbnb-import">
-<summary>Import Airbnb bookmarks or copied results</summary>
-<p>Copy a selection with listing links and paste below, or choose an exported bookmarks HTML file. Only direct Airbnb room links are kept. Review the links before adding them. Prices and availability need confirmation.</p>
+<details id="listing-import">
+<summary>Import Airbnb or Marketplace bookmarks and copied results</summary>
+<p>Copy a selection with listing links and paste below, or choose an exported bookmarks HTML file. Only direct Airbnb room and Facebook Marketplace item links are kept. For Facebook share links, open the item and copy its address. Review the links before adding them. Prices and availability need confirmation.</p>
 <label>Bookmarks or text file<input type="file" accept=".html,.htm,.txt" id="room-file"></label>
-<label>Paste Airbnb results<textarea id="room-paste" rows="2" placeholder="Paste a selection or a list of links"></textarea></label>
+<label>Paste Airbnb or Marketplace results<textarea id="room-paste" rows="2" placeholder="Paste a selection or a list of links"></textarea></label>
 <output id="room-count" aria-live="polite"></output>
 <button id="room-use" type="button" disabled>Use links below</button>
 </details>
@@ -21,7 +21,7 @@
 <button name="operation" value="revoke">Revoke key</button>
 </form></details>
 {{range .Leads}}
-<div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{if .Snapshot}}{{or .Snapshot.Title .URL}}{{else}}{{.URL}}{{end}}</a>
+<div class="lead"><a href="{{.URL}}" target="_blank" rel="noreferrer">{{if .Snapshot}}{{or .Snapshot.Title .URL}}{{else if eq .Site "facebook.com"}}Marketplace · {{.MarketplaceID}} ↗{{else}}{{.URL}}{{end}}</a>
 {{if .Snapshot}}<span>{{if .Snapshot.FromPrice}}From {{end}}{{money .Snapshot.Home.Rent}}/mo{{if and .Previous (ne .Previous .Snapshot.Home.Rent)}} · Was {{money .Previous}}{{end}} · Last seen {{.Seen}} UTC</span>{{end}}
 <span>From {{.User}}</span><a href="/?lead={{.ID}}#editor">Review</a>
 <form method="post" action="/inbox"><button name="dismiss" value="{{.ID}}">Dismiss</button></form></div>

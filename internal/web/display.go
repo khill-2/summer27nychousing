@@ -27,3 +27,6 @@ func money(c listing.Cents) string {
 	}
 	return "$" + whole
 }
+
+// Marketplace takes whole dollars in its search query.
+func (v view) BudgetDollars() int64 { return int64(v.Budget / 100) }

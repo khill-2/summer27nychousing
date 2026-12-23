@@ -15,15 +15,18 @@
 {{end}}
 <p id="airbnb"><strong>Search Airbnb ↗</strong> · {{range $i,$stay := .TravelOptions}}{{if $i}} · {{end}}
 <a target="_blank" rel="noreferrer" href="https://www.airbnb.com/s/Manhattan--New-York--NY/homes?checkin={{$stay.Start}}&amp;checkout={{$stay.End}}&amp;adults=2&amp;min_bedrooms={{$.Bedrooms}}&amp;room_types%5B%5D=Entire%20home%2Fapt">{{shortDate $stay.Start}} – {{shortDate $stay.End}} ↗</a>{{end}}</p>
-<button type="button" id="import-copied" hidden>Import copied Airbnb links</button>
+<p id="marketplace"><strong>Facebook Marketplace ↗</strong> ·
+<a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20{{.Bedrooms}}%20bedroom%20sublet&amp;maxPrice={{.BudgetDollars}}">Manhattan {{.Bedrooms}} BR</a> ·
+<a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20summer%20sublet&amp;maxPrice={{.BudgetDollars}}">Summer sublets</a> ·
+<a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20furnished%20{{.Bedrooms}}br&amp;maxPrice={{.BudgetDollars}}">Furnished</a></p>
+<button type="button" id="import-copied" hidden>Import copied Airbnb or Marketplace links</button>
 <output id="import-result" aria-live="polite"></output>
-<details><summary>Other option · Chrome extension</summary>
+<details><summary>Airbnb only · Optional Chrome extension</summary>
 <p><a href="/NYC-Housing.zip" download>Download NYC Housing for Chrome</a>. Unzip it, open <code>chrome://extensions</code>, enable Developer mode and select the folder with Load unpacked. Pin the extension.</p>
 <p>Choose dates above. Open homes in separate tabs in one window, then click the extension or press ⌘ Shift Y on Mac (Ctrl Shift Y on Windows). It sends every open Airbnb room link in that window to the shared Inbox. Prices and dates need confirmation.</p>
 <p>The green number counts new links. IN means sign in and retry. Refresh the <a href="/?inbox=open#inbox">Inbox</a> to review.</p>
 </details>
 <p>Search manually ·
-<a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20summer%20sublet">Facebook Marketplace ↗</a> ·
 <a target="_blank" rel="noreferrer" href="https://www.furnishedfinder.com/search/guided/">Furnished Finder ↗</a>
 · <a href="/?inbox=open#inbox">Import links or bookmarks</a></p>
 {{range .Drops}}

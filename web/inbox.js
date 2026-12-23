@@ -6,16 +6,20 @@ const useRooms = document.querySelector("#room-use");
 const queue = document.querySelector('#inbox textarea[name="links"]');
 let rooms = [];
 
-function roomLinks(text) {
-  const ids = new Set();
-  const links = /(?:^|[\s"'(<\[])https:\/\/(?:www\.)?airbnb\.com\/rooms\/(\d{1,30})\/?(?=[?#\s"'<>),;\]]|\.(?:\s|$)|$)/gi;
-  for (const match of text.matchAll(links)) ids.add(match[1]);
-  return Array.from(ids, id => "https://www.airbnb.com/rooms/" + id);
+function listingLinks(text) {
+  const links = new Set();
+  const airbnb = /(?:^|[\s"'(<\[])https:\/\/(?:www\.)?airbnb\.com\/rooms\/(\d{1,30})\/?(?=[?#\s"'<>),;\]]|\.(?:\s|$)|$)/gi;
+  const marketplace = /(?:^|[\s"'(<\[])https:\/\/(?:(?:www|m|mbasic)\.)?facebook\.com\/marketplace\/item\/(\d{1,30})\/?(?=[?#\s"'<>),;\]]|\.(?:\s|$)|$)/gi;
+  for (const match of text.matchAll(airbnb)) links.add("https://www.airbnb.com/rooms/" + match[1]);
+  for (const match of text.matchAll(marketplace)) links.add("https://www.facebook.com/marketplace/item/" + match[1] + "/");
+  return [...links];
 }
 
+const missingLinks = "No listing links found. Open the Airbnb room or Marketplace item and copy its full address.";
+
 function extractRooms(text) {
-  rooms = roomLinks(text);
-  roomCount.textContent = rooms.length + " unique Airbnb links found.";
+  rooms = listingLinks(text);
+  roomCount.textContent = rooms.length ? rooms.length + " unique listing links found." : missingLinks;
   useRooms.disabled = !rooms.length;
 }
 
@@ -49,7 +53,7 @@ useRooms.addEventListener("click", () => {
   queue.focus();
 });
 
-// Clipboard access happens only on this explicit click. Send room IDs as
+// Clipboard access happens only on this explicit click. Send listing IDs as
 // canonical URLs, never the surrounding clipboard text or HTML.
 const importCopied = document.querySelector("#import-copied");
 const result = document.querySelector("#import-result");
@@ -66,9 +70,9 @@ if (importCopied && navigator.clipboard?.read) {
           if (item.types.includes(type)) parts.push(await (await item.getType(type)).text());
         }
       }
-      const links = roomLinks(parts.join("\n"));
+      const links = listingLinks(parts.join("\n"));
       if (!links.length) {
-        result.textContent = "No room links found. Copy a selection containing Airbnb room links.";
+        result.textContent = missingLinks;
         return;
       }
       reading = false;

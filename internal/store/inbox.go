@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"strings"
 	"summer27nychousing/internal/discovery"
 	"summer27nychousing/internal/listing"
 	"time"
@@ -89,3 +90,5 @@ func (s *Store) Dismiss(ctx context.Context, id int64) error {
  WHERE id=$1 AND dismissed=0`, id)
 	return err
 }
+
+func (l Lead) MarketplaceID() string { return strings.TrimPrefix(l.SourceID, "/marketplace/item/") }
