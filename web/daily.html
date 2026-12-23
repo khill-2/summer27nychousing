@@ -13,8 +13,13 @@
 {{else if not .Failed}}<span>First check pending</span>{{end}}
 {{end}}
 {{end}}
-<p>Airbnb · {{range $i,$stay := .TravelOptions}}{{if $i}} · {{end}}
+<p id="airbnb"><strong>Search Airbnb ↗</strong> · {{range $i,$stay := .TravelOptions}}{{if $i}} · {{end}}
 <a target="_blank" rel="noreferrer" href="https://www.airbnb.com/s/Manhattan--New-York--NY/homes?checkin={{$stay.Start}}&amp;checkout={{$stay.End}}&amp;adults=2&amp;min_bedrooms={{$.Bedrooms}}&amp;room_types%5B%5D=Entire%20home%2Fapt">{{shortDate $stay.Start}} – {{shortDate $stay.End}} ↗</a>{{end}}</p>
+<details><summary>Save Airbnb tabs in one click · Chrome</summary>
+<p><a href="/NYC-Housing.zip" download>Download NYC Housing for Chrome</a>. Unzip it, open <code>chrome://extensions</code>, enable Developer mode and select the folder with Load unpacked. Pin the extension.</p>
+<p>Choose dates above. Open homes in separate tabs in one window, then click the extension or press ⌘ Shift Y on Mac (Ctrl Shift Y on Windows). It sends every open Airbnb room link in that window to the shared Inbox. Prices and dates need confirmation.</p>
+<p>The green number counts new links. IN means sign in and retry. Refresh the <a href="/?inbox=open#inbox">Inbox</a> to review.</p>
+</details>
 <p>Search manually ·
 <a target="_blank" rel="noreferrer" href="https://www.facebook.com/marketplace/nyc/search/?query=manhattan%20summer%20sublet">Facebook Marketplace ↗</a> ·
 <a target="_blank" rel="noreferrer" href="https://www.furnishedfinder.com/search/guided/">Furnished Finder ↗</a>

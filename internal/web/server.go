@@ -84,6 +84,7 @@ func newServer(db *store.Store, settings listing.Settings, users map[string]stri
 		mux.HandleFunc("GET /"+file, func(w http.ResponseWriter, r *http.Request) { http.ServeFileFS(w, r, assets.Files, file) })
 	}
 	s.guestRows = demo.Homes()
+	mux.HandleFunc("GET /NYC-Housing.zip", extension)
 	mux.HandleFunc("GET /examples/{id}", s.photos)
 	if !sample {
 		mux.HandleFunc("GET /photos/{id}", s.photos)
