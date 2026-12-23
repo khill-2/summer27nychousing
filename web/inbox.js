@@ -6,11 +6,15 @@ const useRooms = document.querySelector("#room-use");
 const queue = document.querySelector('#inbox textarea[name="links"]');
 let rooms = [];
 
-function extractRooms(text) {
+function roomLinks(text) {
   const ids = new Set();
   const links = /https:\/\/(?:www\.)?airbnb\.com\/rooms\/(\d+)(?=[/?#\s"'<>),.;]|$)/gi;
   for (const match of text.matchAll(links)) ids.add(match[1]);
-  rooms = Array.from(ids, id => "https://www.airbnb.com/rooms/" + id);
+  return Array.from(ids, id => "https://www.airbnb.com/rooms/" + id);
+}
+
+function extractRooms(text) {
+  rooms = roomLinks(text);
   roomCount.textContent = rooms.length + " unique Airbnb links found.";
   useRooms.disabled = !rooms.length;
 }
@@ -44,3 +48,55 @@ useRooms.addEventListener("click", () => {
   queue.value = Array.from(combined).join("\n");
   queue.focus();
 });
+
+// Clipboard access happens only on this explicit click. Send room IDs as
+// canonical URLs, never the surrounding clipboard text or HTML.
+const importCopied = document.querySelector("#import-copied");
+const result = document.querySelector("#import-result");
+if (importCopied && navigator.clipboard?.read) {
+  importCopied.hidden = false;
+  importCopied.addEventListener("click", async () => {
+    importCopied.disabled = true;
+    let added = 0;
+    let reading = true;
+    try {
+      const parts = [];
+      for (const item of await navigator.clipboard.read()) {
+        for (const type of ["text/html", "text/plain"]) {
+          if (item.types.includes(type)) parts.push(await (await item.getType(type)).text());
+        }
+      }
+      const links = roomLinks(parts.join("\n"));
+      if (!links.length) {
+        result.textContent = "No room links found. Copy a selection containing Airbnb room links.";
+        return;
+      }
+      reading = false;
+      for (let i = 0; i < links.length; i += 50) {
+        const response = await fetch("/inbox", {
+          method: "POST",
+          headers: {Accept: "application/json"},
+          body: new URLSearchParams({links: links.slice(i, i+50).join("\n")}),
+          signal: AbortSignal.timeout(15000)
+        });
+        if (response.status === 401) {
+          result.textContent = "Sign in and try again.";
+          return;
+        }
+        if (!response.ok) throw new Error();
+        added += (await response.json()).added;
+      }
+      const review = document.createElement("a");
+      review.href = "/?inbox=open#inbox";
+      review.textContent = "View Inbox";
+      result.replaceChildren(added + " new · " + (links.length - added) + " skipped · ", review);
+      const summary = document.querySelector("#inbox > summary");
+      summary.textContent = summary.textContent.replace(/\d+$/, n => String(Number(n) + added));
+    } catch {
+      result.textContent = reading ? "Clipboard unavailable. Paste links in Inbox instead."
+        : "Import interrupted. Retry to add any missing links.";
+    } finally {
+      importCopied.disabled = false;
+    }
+  });
+}

@@ -81,7 +81,11 @@ listing URLs on supported hosts. It returns accepted and duplicate counts.
 It cannot read the tracker or make decisions. Links without pins wait in Inbox.
 The endpoint does not create a ChatGPT sidebar agent or schedule its execution.
 
-## Chrome shortcut
+## Import without installing anything
+
+Copy a selection containing full Airbnb room links. Click **Import copied Airbnb links** on the dashboard and allow clipboard access if prompted. Only room links are sent, in groups of 50. Use View Inbox to see the refreshed list. If the browser does not support clipboard reading, use the Inbox paste field. This requires a user selection and does not search Airbnb automatically.
+
+## Optional Chrome shortcut
 
 [Download the extension](https://summer27nychousing.vercel.app/NYC-Housing.zip)
 and unzip it into a folder you can keep. Open `chrome://extensions`, enable
