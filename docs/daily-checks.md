@@ -80,3 +80,26 @@ POST /api/leads accepts a JSON object with a links array of 1–50 HTTPS
 listing URLs on supported hosts. It returns accepted and duplicate counts.
 It cannot read the tracker or make decisions. Links without pins wait in Inbox.
 The endpoint does not create a ChatGPT sidebar agent or schedule its execution.
+
+## Chrome shortcut
+
+[Download the extension](https://summer27nychousing.vercel.app/NYC-Housing.zip)
+and unzip it into a folder you can keep. Open `chrome://extensions`, enable
+Developer mode, then choose Load unpacked and select the folder containing
+`manifest.json`. Reload the dashboard after installation.
+
+Use the dashboard date links. Open the rooms you like in separate tabs
+in the same window. Press Command + Shift + Y (Mac) or Ctrl + Shift + Y
+(Windows), or click the extension. If the shortcut is in use, change it at
+`chrome://extensions/shortcuts`. The extension sends **every open Airbnb
+room link in the current window** to the shared Inbox. Only room IDs are
+passed to the tracker script. It runs on the tracker domain and uses your
+existing sign-in. No Airbnb page content, search parameters or cookies are
+collected. No background search runs. Confirm prices, dates and addresses.
+
+A green badge shows the new count. IN means sign in and retry. A red
+exclamation point means the import was incomplete. Retrying skips duplicates.
+
+For a smoke test, start a fresh `make demo` and run
+`node scripts/test-extension.mjs` with Node 22+. This simulates browser events
+and writes sample links to the disposable local Inbox.
