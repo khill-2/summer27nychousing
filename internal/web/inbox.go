@@ -1,6 +1,7 @@
 package web
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
 
@@ -10,7 +11,12 @@ import (
 
 func (s *server) inbox(w http.ResponseWriter, r *http.Request) {
 	user := s.user(r)
+	jsonResponse := r.Header.Get("Accept") == "application/json"
 	if user == "" {
+		if jsonResponse {
+			http.Error(w, "Sign in to the tracker", http.StatusUnauthorized)
+			return
+		}
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
@@ -37,7 +43,13 @@ func (s *server) inbox(w http.ResponseWriter, r *http.Request) {
 			}
 			sources = append(sources, source)
 		}
-		err = s.db.Queue(r.Context(), sources, user)
+		var added int
+		added, err = s.db.Import(r.Context(), sources, user)
+		if err == nil && jsonResponse {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(map[string]int{"added": added, "skipped": len(sources) - added})
+			return
+		}
 	}
 	if err != nil {
 		failure(w, err)
