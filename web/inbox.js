@@ -8,7 +8,7 @@ let rooms = [];
 
 function roomLinks(text) {
   const ids = new Set();
-  const links = /https:\/\/(?:www\.)?airbnb\.com\/rooms\/(\d+)(?=[/?#\s"'<>),.;]|$)/gi;
+  const links = /(?:^|[\s"'(<\[])https:\/\/(?:www\.)?airbnb\.com\/rooms\/(\d{1,30})\/?(?=[?#\s"'<>),;\]]|\.(?:\s|$)|$)/gi;
   for (const match of text.matchAll(links)) ids.add(match[1]);
   return Array.from(ids, id => "https://www.airbnb.com/rooms/" + id);
 }
@@ -90,8 +90,9 @@ if (importCopied && navigator.clipboard?.read) {
       review.href = "/?inbox=open#inbox";
       review.textContent = "View Inbox";
       result.replaceChildren(added + " new · " + (links.length - added) + " skipped · ", review);
-      const summary = document.querySelector("#inbox > summary");
-      summary.textContent = summary.textContent.replace(/\d+$/, n => String(Number(n) + added));
+      if (added) await refreshRooms().catch(() => {
+        review.textContent = "Reload Inbox";
+      });
     } catch {
       result.textContent = reading ? "Clipboard unavailable. Paste links in Inbox instead."
         : "Import interrupted. Retry to add any missing links.";
@@ -99,4 +100,22 @@ if (importCopied && navigator.clipboard?.read) {
       importCopied.disabled = false;
     }
   });
+}
+
+// Refresh only the new rows. Keep the current filters, draft fields and
+// existing gallery handlers intact.
+async function refreshRooms() {
+  const response = await fetch("/?inbox=open", {signal: AbortSignal.timeout(8000)});
+  if (!response.ok) throw new Error();
+  const template = document.createElement("template");
+  template.innerHTML = await response.text();
+  const fresh = template.content.querySelector("#inbox");
+  if (!fresh) throw new Error();
+  const inbox = document.querySelector("#inbox");
+  const existing = new Set([...inbox.querySelectorAll("[name=dismiss]")].map(button => button.value));
+  const additions = [...fresh.querySelectorAll(".lead")].filter(row =>
+    !existing.has(row.querySelector("[name=dismiss]").value));
+  const first = inbox.querySelector(".lead");
+  for (const row of additions) inbox.insertBefore(row, first);
+  inbox.querySelector("summary").textContent = fresh.querySelector("summary").textContent;
 }
