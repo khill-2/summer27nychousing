@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "NYC Housing • Save open stays",
+  "version": "1.0.0",
+  "description": "Click to send open Airbnb room links from this window to your shared NYC Housing Inbox.",
+  "host_permissions": [
+    "https://www.airbnb.com/*",
+    "https://airbnb.com/*",
+    "https://summer27nychousing.vercel.app/*"
+  ],
+  "background": { "service_worker": "worker.js" },
+  "action": { "default_title": "Save open Airbnb room tabs in this window" },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Ctrl+Shift+Y", "mac": "Command+Shift+Y" }
+    }
+  },
+  "content_scripts": [{
+    "matches": ["https://summer27nychousing.vercel.app/*"],
+    "js": ["tracker.js"]
+  }]
+}
