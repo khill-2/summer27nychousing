@@ -83,7 +83,13 @@ The endpoint does not create a ChatGPT sidebar agent or schedule its execution.
 
 ## Import without installing anything
 
-Copy a selection containing full Airbnb room links. Click **Import copied Airbnb links** on the dashboard and allow clipboard access if prompted. Only room links are sent, in groups of 50. Use View Inbox to see the refreshed list. If the browser does not support clipboard reading, use the Inbox paste field. This requires a user selection and does not search Airbnb automatically.
+Copy a selection containing full Airbnb room links or Facebook Marketplace item links. Click **Import copied Airbnb or Marketplace links** on the dashboard and allow clipboard access if prompted. Only direct listing links are sent, in groups of 50. Use View Inbox to see the refreshed list. If the browser does not support clipboard reading, use the Inbox paste field. This requires a user selection and does not search Airbnb automatically.
+
+Marketplace search links include your monthly budget in dollars and keywords
+for Manhattan sublets or furnished homes. Facebook may require sign-in or
+change filters. Confirm the price, bedroom count, dates and location before
+saving. For a Facebook share redirect, open the item and copy the full
+marketplace/item URL. No Facebook session is needed by the tracker.
 
 ## Optional Chrome shortcut
 

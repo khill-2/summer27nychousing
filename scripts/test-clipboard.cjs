@@ -32,19 +32,38 @@ async function test(browser) {
   assert.ok(!posts[0].includes("secret") && !posts[0].includes("private"));
   assert.equal(await page.locator("#inbox .lead").count(), 2, "Inbox should update without reload");
   assert.match(await paste(room + id),/0 new · 1 skipped/);
-  assert.match(await paste("https://airbnb.com.evil.example/rooms/777 " + room + "99.fake https://example.com/?next="+room+"999"),/No room links/);
+  assert.match(await paste("https://airbnb.com.evil.example/rooms/777 " + room + "99.fake https://example.com/?next="+room+"999"),/No listing links/);
   assert.equal(posts.length,2);
+  const searches = await page.locator("#marketplace a").evaluateAll(as => as.map(a => a.href));
+  assert.equal(new Set(searches).size, 3);
+  for (const href of searches) {
+    const u = new URL(href);
+    assert.equal(u.origin + u.pathname, "https://www.facebook.com/marketplace/nyc/search/");
+    assert.equal(u.searchParams.get("maxPrice"), "5400");
+    assert.match(u.searchParams.get("query"), /manhattan/);
+  }
+  const item = "https://www.facebook.com/marketplace/item/" + id + "/";
+  const mobile = item.replace("www.", "m.");
+  assert.match(await paste(mobile + "?ref=secret " + room + id,
+    '<a href="' + item + '?fbclid=secret">FB</a>'), /1 new · 1 skipped/);
+  assert.ok(!posts.at(-1).includes("secret"));
+  assert.equal(await page.locator('.lead a[href="' + item + '"]').count(), 1);
+  assert.match(await paste(item), /0 new · 1 skipped/);
+  assert.match(await paste("https://facebook.com/share/abcd https://facebook.com.evil.org/marketplace/item/7/ "+searches[0]),/No listing links/);
   const many = Array.from({length:51},(_, i) => room + (300+i)).join("\n");
   assert.match(await paste(many),/51 new/);
-  assert.equal(posts.length,4);
+  assert.equal(posts.length,6);
   await page.setViewportSize({width:390,height:844});
   await page.click("#import-result a");
   await page.waitForURL("**/?inbox=open#inbox");
-  assert.equal(await page.locator(".lead").count(),53);
+  assert.equal(await page.locator(".lead").count(),54);
   const row = page.locator(".lead").filter({has:page.locator('a[href="'+room+id+'"]')});
   await row.getByText("Dismiss").click();
-  await page.waitForFunction(() => document.querySelectorAll(".lead").length===52);
+  await page.waitForFunction(() => document.querySelectorAll(".lead").length===53);
   assert.match(await paste(room + id),/0 new · 1 skipped/);
+  const fb = page.locator(".lead").filter({has:page.locator('a[href="'+item+'"]')});
+  await fb.getByText("Review").click();
+  assert.equal(await page.locator('#editor input[name=link]').inputValue(),item);
   await page.request.post(base+"/logout");
   assert.match(await paste(room+"555"),/Sign in/);
   console.log("Passed clipboard imports, live Inbox, repeat, invalid links, batching, dismissal and expiry.");
