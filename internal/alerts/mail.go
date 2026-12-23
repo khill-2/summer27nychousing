@@ -18,8 +18,13 @@ import (
 )
 
 var plainURL = regexp.MustCompile(`https://[^\s<>"']+`)
+var marketplaceItem = regexp.MustCompile(`^/marketplace/item/([0-9]{1,30})/?$`)
+
+func facebookHost(host string) bool {
+	return host == "facebook.com" || host == "m.facebook.com" || host == "mbasic.facebook.com"
+}
+
 var sites = map[string][]string{
-	"facebook.com":        {"/marketplace/item/"},
 	"hellolanding.com":    {"/homes/"},
 	"junehomes.com":       {"/residences/new-york-city-ny/"},
 	"airbnb.com":          {"/rooms/"},
@@ -38,9 +43,12 @@ func Direct(raw string) string {
 		return ""
 	}
 	host := strings.TrimPrefix(strings.ToLower(u.Host), "www.")
-	if host == "m.facebook.com" {
-		host = "facebook.com"
-		u.Host = "www.facebook.com"
+	if facebookHost(host) {
+		item := marketplaceItem.FindStringSubmatch(u.EscapedPath())
+		if item == nil {
+			return ""
+		}
+		return "https://www.facebook.com/marketplace/item/" + item[1] + "/"
 	}
 	for _, prefix := range sites[host] {
 		if strings.HasPrefix(u.Path, prefix) && len(u.Path) > len(prefix) {

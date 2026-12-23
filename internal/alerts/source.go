@@ -15,7 +15,7 @@ func Source(link string) (listing.Source, bool) {
 		return c, false
 	}
 	host := strings.TrimPrefix(strings.ToLower(u.Host), "www.")
-	if sites[host] != nil || host == "m.facebook.com" {
+	if sites[host] != nil || facebookHost(host) {
 		u.Scheme = "https"
 		direct := Direct(u.String())
 		if direct == "" {

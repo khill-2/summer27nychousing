@@ -35,3 +35,18 @@ func TestSharedSource(t *testing.T) {
 		t.Fatal("search accepted")
 	}
 }
+
+func TestMarketplaceIdentity(t *testing.T) {
+	const id = "935641323037716462"
+	for _, host := range []string{"www.facebook.com", "m.facebook.com", "facebook.com", "mbasic.facebook.com"} {
+		src, ok := Source("https://" + host + "/marketplace/item/" + id + "?ref=search&tracking=private#detail")
+		if !ok || src.Site != "facebook.com" || src.SiteListingID != "/marketplace/item/"+id || src.URL != "https://www.facebook.com/marketplace/item/"+id+"/" {
+			t.Fatal(src)
+		}
+	}
+	for _, path := range []string{"/share/abc", "/marketplace/nyc/search/", "/marketplace/item/", "/marketplace/item/fake", "/marketplace/item/42/comments", "/marketplace/item/1%2F2"} {
+		if _, ok := Source("https://www.facebook.com" + path); ok {
+			t.Errorf("accepted %q", path)
+		}
+	}
+}
